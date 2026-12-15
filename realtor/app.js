@@ -11,6 +11,33 @@ function monthlyPayment(principal, annualRatePct, years) {
   return principal * r / (1 - Math.pow(1 + r, -months));
 }
 
+function balanceAfterMonths(principal, annualRatePct, monthsElapsed, monthlyPmt) {
+  if (principal <= 0) return 0;
+  var r = num(annualRatePct) / 100 / 12;
+  var n = Math.max(0, Math.floor(num(monthsElapsed)));
+  if (r === 0) return Math.max(0, principal - monthlyPmt * n);
+  var grown = Math.pow(1 + r, n);
+  return Math.max(0, principal * grown - monthlyPmt * ((grown - 1) / r));
+}
+
+function dealChecklist(inp) {
+  var items = [
+    'Паспорта покупателя и продавца',
+    'Выписка ЕГРН на объект недвижимости',
+    'Правоустанавливающие документы продавца',
+    'Согласие супруга на сделку, если применимо'
+  ];
+  if (num(inp.price) > 0 && num(inp.downPaymentPct) < 100) {
+    items.push('Подтверждение дохода и занятости для банка');
+    items.push('Документы по объекту для одобрения ипотеки');
+    items.push('Полис страхования, если требует банк или закон');
+  }
+  if (num(inp.subsidy) > 0) {
+    items.push('Сертификат субсидии / материнского капитала и заявление о распоряжении');
+  }
+  return items;
+}
+
 function calculate(inp) {
   var price = num(inp.price);
   var totalArea = num(inp.totalArea);
@@ -30,6 +57,9 @@ function calculate(inp) {
     cashNeeded: round2(Math.max(0, downPayment - subsidy) + closingCosts),
     closingCosts: round2(closingCosts),
     incomeNeeded: round2(payment > 0 ? payment / 0.40 : 0),
+    overpayment: round2(Math.max(0, payment * Math.round(num(inp.mortgageYears) * 12) - loanPrincipal)),
+    balanceAfter5Years: round2(balanceAfterMonths(loanPrincipal, inp.mortgageRatePct, 60, payment)),
+    balanceAfter10Years: round2(balanceAfterMonths(loanPrincipal, inp.mortgageRatePct, 120, payment)),
     agentFee: round2(agentFee),
     sellerNet: round2(price - agentFee)
   };
@@ -43,7 +73,7 @@ var moneyFmt = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RU
 function fmtMoney(v) { return isFinite(v) ? moneyFmt.format(v) : '—'; }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { calculate: calculate, monthlyPayment: monthlyPayment, splitLines: splitLines };
+  module.exports = { calculate: calculate, monthlyPayment: monthlyPayment, splitLines: splitLines, balanceAfterMonths: balanceAfterMonths, dealChecklist: dealChecklist };
 }
 
 /* ---------- DOM ---------- */
@@ -99,7 +129,12 @@ if (typeof document !== 'undefined') {
 
     var mortgageHtml = r.monthlyPayment > 0
       ? '<p><strong>Ипотека:</strong> платёж ≈ ' + fmtMoney(r.monthlyPayment) + ' / мес, первоначальный взнос ' +
-        fmtMoney(r.downPayment) + ' (' + escapeHtml(inp.downPaymentPct || '0') + '%), срок ' + escapeHtml(inp.mortgageYears || '—') + ' лет.</p>' : '';
+        fmtMoney(r.downPayment) + ' (' + escapeHtml(inp.downPaymentPct || '0') + '%), срок ' + escapeHtml(inp.mortgageYears || '—') + ' лет. ' +
+        'Переплата за весь срок — ориентировочно ' + fmtMoney(r.overpayment) + ', долг через 5 лет — ' + fmtMoney(r.balanceAfter5Years) + '.</p>' : '';
+
+    var docs = dealChecklist(inp);
+    var docsHtml = '<h4>Документы для сделки</h4><ul>' +
+      docs.map(function (d) { return '<li>' + escapeHtml(d) + '</li>'; }).join('') + '</ul>';
 
     return '<div class="photo">' + photo + '</div>' +
       '<div class="body">' +
@@ -108,7 +143,7 @@ if (typeof document !== 'undefined') {
         '<div class="price-line"><span class="p-price">' + fmtMoney(r.price) + '</span>' +
           '<span class="p-per">' + fmtMoney(r.pricePerM2) + ' за м²</span></div>' +
         '<div class="specs">' + specs + '</div>' +
-        mortgageHtml + advHtml + infraHtml +
+        mortgageHtml + advHtml + infraHtml + docsHtml +
         (inp.agentPhone
           ? '<div class="cta">Записаться на показ: ' + escapeHtml(inp.agentPhone) + '</div>' : '') +
       '</div>';
@@ -125,6 +160,9 @@ if (typeof document !== 'undefined') {
     document.getElementById('cashNeeded').textContent = fmtMoney(lastResult.cashNeeded);
     document.getElementById('closingCosts').textContent = fmtMoney(lastResult.closingCosts);
     document.getElementById('incomeNeeded').textContent = fmtMoney(lastResult.incomeNeeded);
+    document.getElementById('overpaymentValue').textContent = fmtMoney(lastResult.overpayment);
+    document.getElementById('balance5Value').textContent = fmtMoney(lastResult.balanceAfter5Years);
+    document.getElementById('balance10Value').textContent = fmtMoney(lastResult.balanceAfter10Years);
     document.getElementById('agentFeeValue').textContent = fmtMoney(lastResult.agentFee);
     document.getElementById('sellerNet').textContent = fmtMoney(lastResult.sellerNet);
 
@@ -141,6 +179,7 @@ if (typeof document !== 'undefined') {
     lines.push('');
     lines.push('Ипотека: ' + fmtMoney(r.monthlyPayment) + '/мес, взнос ' + fmtMoney(r.downPayment) +
       ', кредит ' + fmtMoney(r.loanPrincipal) + ', наличными нужно ≈ ' + fmtMoney(r.cashNeeded));
+    lines.push('Переплата за весь срок: ' + fmtMoney(r.overpayment) + '; долг через 5 лет: ' + fmtMoney(r.balanceAfter5Years) + ', через 10 лет: ' + fmtMoney(r.balanceAfter10Years));
     var adv = splitLines(inp.advantages);
     if (adv.length) { lines.push('', 'Преимущества:'); adv.forEach(function (a) { lines.push('• ' + a); }); }
     var infra = splitLines(inp.infra);

@@ -5,7 +5,7 @@ var FIELD_IDS = [
   'productCost', 'packagingCost', 'inboundCost', 'price', 'commissionPct',
   'paymentPct', 'outboundLogistics', 'storageCost', 'fulfillmentCost',
   'adPct', 'returnRatePct', 'returnLoss', 'taxMethod', 'taxRatePct',
-  'targetMarginPct', 'platform', 'scenarioName'
+  'targetMarginPct', 'monthlyUnits', 'monthlyFixedCosts', 'platform', 'scenarioName'
 ];
 
 var PLATFORM_PRESETS = {
@@ -97,6 +97,22 @@ function calculate(inp) {
     if (denomTR > 0) recommended = costsBase / denomTR;
   }
 
+  /* Максимальный ДРР (реклама, %), при котором ещё достигается целевая маржа. */
+  var maxAdPct = null;
+  if (price > 0) {
+    var sellingPct = (num(inp.commissionPct) + num(inp.paymentPct)) / 100;
+    var maxAd;
+    if (inp.taxMethod === 'profit') {
+      maxAd = 1 - sellingPct - costsBase / price - target / (1 - taxRate);
+    } else {
+      maxAd = 1 - sellingPct - taxRate - costsBase / price - target;
+    }
+    maxAdPct = Math.max(0, Math.min(100, maxAd * 100));
+  }
+
+  var monthlyUnits = num(inp.monthlyUnits);
+  var monthlyProfit = monthlyUnits > 0 ? profit * monthlyUnits - num(inp.monthlyFixedCosts) : null;
+
   var breakdown = [
     { name: 'Себестоимость товара', value: num(inp.productCost) },
     { name: 'Упаковка', value: num(inp.packagingCost) },
@@ -125,7 +141,8 @@ function calculate(inp) {
 
   return {
     price: price, profit: profit, margin: margin, roi: roi,
-    breakeven: breakeven, recommended: recommended,
+    breakeven: breakeven, recommended: recommended, maxAdPct: maxAdPct,
+    monthlyUnits: monthlyUnits, monthlyProfit: monthlyProfit,
     taxAmount: taxAmount, returnAllocated: returnAllocated,
     breakdown: breakdown, sensitivity: sensitivity
   };
@@ -249,6 +266,10 @@ if (typeof document !== 'undefined') {
 
     document.getElementById('breakevenValue').textContent = fmtMoney(lastResult.breakeven);
     document.getElementById('recommendedValue').textContent = fmtMoney(lastResult.recommended);
+    document.getElementById('maxAdValue').textContent = fmtPct(lastResult.maxAdPct);
+    var monthlyEl = document.getElementById('monthlyValue');
+    monthlyEl.textContent = lastResult.monthlyProfit === null ? '—' : signedMoney(lastResult.monthlyProfit);
+    monthlyEl.className = 'stat-value ' + (lastResult.monthlyProfit !== null && lastResult.monthlyProfit >= 0 ? 'positive' : 'negative');
     document.getElementById('profit100Value').textContent = signedMoney(lastResult.profit * 100);
 
     renderBreakdown(lastResult);
@@ -415,7 +436,9 @@ if (typeof document !== 'undefined') {
         'Маржа: ' + fmtPct(lastResult.margin) + ' · ROI: ' + fmtPct(lastResult.roi) + '\n' +
         'Точка безубыточности: ' + fmtMoney(lastResult.breakeven) + '\n' +
         'Цена для целевой маржи: ' + fmtMoney(lastResult.recommended) + '\n' +
-        'Прибыль со 100 ед.: ' + signedMoney(lastResult.profit * 100);
+        'Прибыль со 100 ед.: ' + signedMoney(lastResult.profit * 100) + '\n' +
+        'Макс. ДРР при целевой марже: ' + fmtPct(lastResult.maxAdPct) + '\n' +
+        'Прогноз прибыли в месяц: ' + (lastResult.monthlyProfit === null ? '—' : signedMoney(lastResult.monthlyProfit));
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(function () {
           setStatus('Итог скопирован в буфер обмена.');

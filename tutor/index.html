@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>УрокАбонемент — расписание и расчёт занятий для репетитора</title>
+  <meta name="description" content="Калькулятор абонемента репетитора: расписание занятий по дням недели, скидка за пакет, разбивка оплат по месяцам и план тем уроков.">
+  <link rel="icon" href="../icon.svg">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <meta name="theme-color" content="#1d4ed8">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="УрокАбонемент — расписание для репетитора">
+  <meta property="og:description" content="Даты занятий с учётом каникул, сумма пакета и оплаты по месяцам одним сообщением ученику.">
+  <meta property="og:image" content="https://hxncusik.github.io/work-tools/icon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="wrap topbar-inner">
+      <a class="logo" href="../">← Все инструменты</a>
+      <span class="badge">УрокАбонемент · v1.0</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero no-print">
+      <p class="eyebrow">Для репетиторов и учеников</p>
+      <h1>Абонемент и расписание — без хаоса в мессенджере</h1>
+      <p>Укажи цену урока, количество занятий и дни недели: получишь даты всех уроков с учётом каникул, сумму пакета и разбивку оплат по месяцам. Родителю и ученику всё видно сразу.</p>
+    </section>
+
+    <section class="layout">
+      <form class="card form-card no-print" id="calcForm" novalidate>
+        <h2>Параметры абонемента</h2>
+        <div class="grid-2">
+          <label>Ученик
+            <input id="studentName" type="text" value="Аня, 9 класс">
+          </label>
+          <label>Предмет
+            <input id="subject" type="text" value="Математика (ОГЭ)">
+          </label>
+          <label>Цена одного урока, ₽
+            <input id="lessonPrice" type="number" min="0" step="50" value="3000">
+          </label>
+          <label>Длительность урока, минут
+            <input id="lessonMinutes" type="number" min="15" step="5" value="60">
+          </label>
+          <label>Занятий в пакете
+            <input id="lessonsCount" type="number" min="1" step="1" value="8">
+          </label>
+          <label>Скидка за пакет, %
+            <input id="discountPct" type="number" min="0" max="60" step="1" value="10">
+          </label>
+          <label>Дата начала
+            <input id="startDate" type="date" value="2026-12-14">
+          </label>
+          <label>Пропустить первых подходящих дат (каникулы)
+            <input id="holidaysCount" type="number" min="0" step="1" value="1">
+          </label>
+          <label>Формат
+            <select id="format">
+              <option value="online" selected>Онлайн</option>
+              <option value="offline">Очно у ученика</option>
+            </select>
+          </label>
+          <label>Дорога за урок, ₽ (для очного формата)
+            <input id="travelPerLesson" type="number" min="0" step="50" value="0">
+          </label>
+        </div>
+
+        <fieldset>
+          <legend>Дни занятий</legend>
+          <div class="weekdays">
+            <label class="check"><input type="checkbox" class="weekday" value="1" checked> Пн</label>
+            <label class="check"><input type="checkbox" class="weekday" value="2"> Вт</label>
+            <label class="check"><input type="checkbox" class="weekday" value="3" checked> Ср</label>
+            <label class="check"><input type="checkbox" class="weekday" value="4"> Чт</label>
+            <label class="check"><input type="checkbox" class="weekday" value="5" checked> Пт</label>
+            <label class="check"><input type="checkbox" class="weekday" value="6"> Сб</label>
+            <label class="check"><input type="checkbox" class="weekday" value="7"> Вс</label>
+          </div>
+        </fieldset>
+
+        <label>Темы уроков (каждая с новой строки, необязательно)
+          <textarea id="topics" rows="4" placeholder="Уравнения и неравенства&#10;Функции и графики&#10;…"></textarea>
+        </label>
+
+        <div class="actions">
+          <button type="button" id="copyBtn" class="btn primary">Копировать план ученику</button>
+          <button type="button" id="printBtn" class="btn">Печать расписания</button>
+        </div>
+        <p id="formStatus" class="form-status" role="status"></p>
+      </form>
+
+      <aside class="results">
+        <div class="card total-card">
+          <p class="label">Стоимость абонемента</p>
+          <p id="grandTotal" class="grand-total">—</p>
+          <p id="perLessonValue" class="per-lesson">—</p>
+          <div class="meta-grid">
+            <div><span>Занятий</span><strong id="lessonsValue">—</strong></div>
+            <div><span>Период</span><strong id="periodValue">—</strong></div>
+            <div><span>Формат</span><strong id="formatValue">—</strong></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Расписание занятий</h3>
+          <div class="table-wrap">
+            <table class="lines">
+              <thead><tr><th>№</th><th>Дата</th><th>Тема</th><th>Нарастающим</th></tr></thead>
+              <tbody id="scheduleBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Оплата по месяцам</h3>
+          <table class="lines"><tbody id="monthlyBody"></tbody></table>
+          <p class="hint">Суммы по месяцам помогают ничего не потерять между уроками и дают родителю прозрачную картину.</p>
+        </div>
+      </aside>
+    </section>
+
+    <p class="disclaimer no-print">Переносы и отмены уроков стороны фиксируют отдельно. Расписание строится автоматически по выбранным дням недели и числу пропускных дат.</p>
+  </main>
+
+  <script src="../analytics.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -5,13 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ОбъектГотов — презентация квартиры для риелтора с ипотекой</title>
   <meta name="description" content="Собери презентацию объекта недвижимости для клиента: цена за метр, ипотечный платёж, первоначальный взнос, сопутствующие расходы и преимущества квартиры.">
+  <link rel="icon" href="../icon.svg">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <meta name="theme-color" content="#4f46e5">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ОбъектГотов — презентация квартиры с ипотекой">
+  <meta property="og:description" content="Цена за м², платёж, переплата, долг через 5 и 10 лет, бюджет покупки и документы для сделки.">
+  <meta property="og:image" content="https://hxncusik.github.io/work-tools/icon.svg">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="topbar no-print">
     <div class="wrap topbar-inner">
       <a class="logo" href="../">← Все инструменты</a>
-      <span class="badge">ОбъектГотов · MVP</span>
+      <span class="badge">ОбъектГотов · v1.1</span>
     </div>
   </header>
 
@@ -111,6 +118,9 @@
           <div class="fin-row"><span>Наличными с учётом субсидии</span><strong id="cashNeeded">—</strong></div>
           <div class="fin-row"><span>Сопутствующие расходы</span><strong id="closingCosts">—</strong></div>
           <div class="fin-row"><span>Доход для одобрения*</span><strong id="incomeNeeded">—</strong></div>
+          <div class="fin-row"><span>Переплата по ипотеке за весь срок</span><strong id="overpaymentValue">—</strong></div>
+          <div class="fin-row"><span>Долг через 5 лет</span><strong id="balance5Value">—</strong></div>
+          <div class="fin-row"><span>Долг через 10 лет</span><strong id="balance10Value">—</strong></div>
           <p class="hint">* Ориентир при долговой нагрузке до 40%. Точное решение — в банке.</p>
         </div>
         <div class="card">
@@ -132,6 +142,7 @@
     <p class="disclaimer no-print">Расчёт ипотеки индикативный и не является публичной офертой банка. Проверяй ставку, требования к первоначальному взносу и дополнительные расходы в конкретной кредитной программе.</p>
   </main>
 
+  <script src="../analytics.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

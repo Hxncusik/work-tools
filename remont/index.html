@@ -5,13 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>РемонтСмета — калькулятор сметы ремонта комнаты</title>
   <meta name="description" content="Быстрый расчёт сметы ремонта: площади, работы, материалы, электрика, сантехника, запас и непредвиденные расходы. Для бригад и заказчиков.">
+  <link rel="icon" href="../icon.svg">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <meta name="theme-color" content="#b54708">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="РемонтСмета — смета ремонта комнаты">
+  <meta property="og:description" content="Площади, работы, материалы, график платежей и расход краски, плитки и ламината за две минуты.">
+  <meta property="og:image" content="https://hxncusik.github.io/work-tools/icon.svg">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="topbar no-print">
     <div class="wrap topbar-inner">
       <a class="logo" href="../">← Все инструменты</a>
-      <span class="badge">РемонтСмета · MVP</span>
+      <span class="badge">РемонтСмета · v1.1</span>
     </div>
   </header>
 
@@ -103,6 +110,8 @@
           <div class="grid-3">
             <label>Скидка, % <input id="discountPct" type="number" min="0" max="80" step="1" value="0"></label>
             <label>Непредвиденные расходы, % <input id="contingencyPct" type="number" min="0" max="50" step="1" value="10"></label>
+            <label>Аванс на материалы, % <input id="advancePct" type="number" min="0" max="90" step="1" value="20"></label>
+            <label>Финальный расчёт после сдачи, % <input id="finalPct" type="number" min="0" max="60" step="1" value="10"></label>
           </div>
         </fieldset>
 
@@ -144,6 +153,9 @@
             <div><span>Дополнительно</span><strong id="extrasTotal">—</strong></div>
             <div><span>Скидка</span><strong id="discountValue">—</strong></div>
             <div><span>Непредвиденные</span><strong id="contingencyValue">—</strong></div>
+            <div><span id="advanceLabel">Аванс</span><strong id="advanceValue">—</strong></div>
+            <div><span id="midStageLabel">Промежуточный этап</span><strong id="midStageValue">—</strong></div>
+            <div><span id="finalStageLabel">Финальный расчёт</span><strong id="finalStageValue">—</strong></div>
           </div>
         </div>
 
@@ -158,6 +170,7 @@
     <p class="disclaimer no-print">Цены по умолчанию — стартовые ориентиры. Всегда правь ставки под свой город и уровень отделки, а смету фиксируй с заказчиком письменно до начала работ.</p>
   </main>
 
+  <script src="../analytics.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

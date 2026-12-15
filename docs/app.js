@@ -99,11 +99,25 @@ function moneyWords(total) {
   return numberToWordsRu(rubles, false) + ' ' + rubWord + ' ' + kopWords + ' ' + kopWord;
 }
 
+function journalTotals(list, monthKey) {
+  var totals = { count: 0, total: 0, taxAmount: 0 };
+  (list || []).forEach(function (item) {
+    var date = item && item.input ? String(item.input.docDate || '') : '';
+    if (date.slice(0, 7) !== monthKey || !item.result) return;
+    totals.count += 1;
+    totals.total += num(item.result.total);
+    totals.taxAmount += num(item.result.taxAmount);
+  });
+  totals.total = moneyRound(totals.total);
+  totals.taxAmount = moneyRound(totals.taxAmount);
+  return totals;
+}
+
 var moneyFmt = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 2, minimumFractionDigits: 0 });
 function fmtMoney(v) { return isFinite(v) ? moneyFmt.format(v) : '—'; }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { calculate: calculate, moneyWords: moneyWords, numberToWordsRu: numberToWordsRu, resolveTaxRate: resolveTaxRate };
+  module.exports = { calculate: calculate, moneyWords: moneyWords, numberToWordsRu: numberToWordsRu, resolveTaxRate: resolveTaxRate, journalTotals: journalTotals };
 }
 
 /* ---------- DOM ---------- */
@@ -120,6 +134,7 @@ if (typeof document !== 'undefined') {
   var lastResult = null;
   var lastInput = null;
   var STORAGE_KEY = 'aktomat-draft-v1';
+  var JOURNAL_KEY = 'aktomat-journal-v1';
 
   function escapeHtml(s) {
     return String(s || '').replace(/[&<>"']/g, function (ch) {
@@ -138,6 +153,96 @@ if (typeof document !== 'undefined') {
     var p = iso.split('-');
     if (p.length !== 3) return iso;
     return p[2] + '.' + p[1] + '.' + p[0];
+  }
+
+  function loadJournal() {
+    try {
+      var parsed = JSON.parse(localStorage.getItem(JOURNAL_KEY) || '[]');
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) { return []; }
+  }
+
+  function saveJournalList(list) {
+    try { localStorage.setItem(JOURNAL_KEY, JSON.stringify(list)); } catch (e) { /* ignore */ }
+  }
+
+  function docTypeLabel(type) {
+    return type === 'act' ? 'Акт' : type === 'contract' ? 'Договор' : 'Счёт';
+  }
+
+  function renderJournal() {
+    var list = loadJournal();
+    var monthKey = String((lastInput && lastInput.docDate) || els.docDate.value || '').slice(0, 7);
+    var totals = journalTotals(list, monthKey);
+    var totalsEl = document.getElementById('journalTotals');
+    var host = document.getElementById('journalList');
+    if (!host) return;
+
+    totalsEl.textContent = totals.count > 0
+      ? 'За месяц ' + monthKey + ': документов — ' + totals.count +
+        ', сумма — ' + fmtMoney(totals.total) +
+        ', налог ориентировочно — ' + fmtMoney(totals.taxAmount) + '.'
+      : 'За текущий месяц документов нет. Сохраняй каждый выставленный документ кнопкой слева.';
+
+    host.innerHTML = '';
+    if (!list.length) {
+      host.innerHTML = '<p class="hint">Журнал пуст.</p>';
+      return;
+    }
+
+    list.forEach(function (item, index) {
+      var div = document.createElement('div');
+      div.className = 'journal-item';
+      div.innerHTML =
+        '<div class="j-name">' + escapeHtml(item.name) + '</div>' +
+        '<div class="j-meta">' + escapeHtml(item.input.docDate || '') + ' · ' + fmtMoney(item.result.total) + '</div>' +
+        '<div class="row-actions">' +
+          '<button type="button" class="small-btn" data-jload="' + index + '">Загрузить</button>' +
+          '<button type="button" class="small-btn" data-jdelete="' + index + '">Удалить</button>' +
+        '</div>';
+      host.appendChild(div);
+    });
+
+    host.querySelectorAll('[data-jload]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var item = loadJournal()[Number(btn.getAttribute('data-jload'))];
+        if (!item) return;
+        Object.keys(item.input).forEach(function (k) { if (els[k]) els[k].value = item.input[k]; });
+        recalc(false);
+        renderJournal();
+        setStatus('Документ из журнала загружен.');
+      });
+    });
+    host.querySelectorAll('[data-jdelete]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var next = loadJournal();
+        next.splice(Number(btn.getAttribute('data-jdelete')), 1);
+        saveJournalList(next);
+        renderJournal();
+      });
+    });
+  }
+
+  function exportJournalCsv() {
+    var list = loadJournal();
+    var lines = ['date;number;type;client;service;total_rub;prepay_rub;remain_rub;tax_rub;net_rub'];
+    list.forEach(function (item) {
+      var inp = item.input, r = item.result;
+      function q(s) { return '"' + String(s || '').replace(/"/g, '""') + '"'; }
+      lines.push([
+        inp.docDate || '', inp.docNumber || '', docTypeLabel(inp.docType),
+        q(inp.clientName), q(inp.serviceName),
+        r.total, r.prepay, r.remain, r.taxAmount, r.net
+      ].join(';'));
+    });
+    var blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'aktomat-journal.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   }
 
   function partyBlock(name, inn, extra) {
@@ -247,6 +352,27 @@ if (typeof document !== 'undefined') {
       if (els[id]) els[id].addEventListener('change', function () { recalc(true); });
     });
 
+    document.getElementById('saveJournalBtn').addEventListener('click', function () {
+      recalc(false);
+      var name = docTypeLabel(lastInput.docType) + ' № ' + (lastInput.docNumber || '—') +
+        (lastInput.clientName ? ' · ' + lastInput.clientName : '');
+      var list = loadJournal();
+      list.unshift({
+        name: name,
+        input: Object.assign({}, lastInput),
+        result: {
+          total: lastResult.total, prepay: lastResult.prepay, remain: lastResult.remain,
+          taxAmount: lastResult.taxAmount, net: lastResult.net
+        },
+        savedAt: new Date().toISOString()
+      });
+      saveJournalList(list);
+      renderJournal();
+      setStatus('Документ сохранён в журнал.');
+    });
+
+    document.getElementById('exportJournalBtn').addEventListener('click', exportJournalCsv);
+
     document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
     document.getElementById('copyBtn').addEventListener('click', function () {
       recalc(false);
@@ -263,6 +389,7 @@ if (typeof document !== 'undefined') {
     });
 
     recalc(false);
+    renderJournal();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

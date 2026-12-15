@@ -4,7 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Инструменты для работы и дома — бесплатные калькуляторы и генераторы</title>
-  <meta name="description" content="Подборка бесплатных веб-инструментов для продавцов маркетплейсов, ремонтных бригад, самозанятых, клининга и риелторов: калькуляторы прибыли, сметы, документы, презентации.">
+  <meta name="description" content="Подборка бесплатных веб-инструментов для продавцов маркетплейсов, ремонтных бригад, самозанятых, клининга, риелторов, репетиторов и фотографов: калькуляторы прибыли, сметы, документы, презентации.">
+  <link rel="icon" href="icon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#4f46e5">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="РабочиеИнструменты — бесплатные калькуляторы для профессий">
+  <meta property="og:description" content="Прибыль селлера, смета ремонта, документы самозанятого, уборка, ипотека, абонемент репетитора и смета фотографа — бесплатно и без регистрации.">
+  <meta property="og:image" content="https://hxncusik.github.io/work-tools/icon.svg">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -16,7 +23,7 @@
         <a href="#monetization">Монетизация</a>
         <a href="#roadmap">Развитие</a>
       </nav>
-      <span class="badge">5 бесплатных MVP</span>
+      <span class="badge">7 инструментов · v1.1</span>
     </div>
   </header>
 
@@ -88,6 +95,30 @@
         <a class="open-btn" href="realtor/">Открыть презентацию →</a>
       </article>
 
+      <article class="tool-card">
+        <div class="tool-top"><span class="tag">Репетиторы</span><span class="audience">Учителя и ученики</span></div>
+        <h2>УрокАбонемент</h2>
+        <p><strong>Боль:</strong> расписание и оплату пакета занятий каждый раз собирают из кусочков в переписке, а пропуски и каникулы ломают планы.</p>
+        <ul>
+          <li>Авторасписание по дням недели с учётом каникул</li>
+          <li>Сумма пакета, скидка и оплата по месяцам</li>
+          <li>План тем и договорённостей одним сообщением</li>
+        </ul>
+        <a class="open-btn" href="tutor/">Открыть абонемент →</a>
+      </article>
+
+      <article class="tool-card">
+        <div class="tool-top"><span class="tag">Фото и видео</span><span class="audience">Фотографы</span></div>
+        <h2>ФотоСмета</h2>
+        <p><strong>Боль:</strong> цену съёмки называют «от …» и доплаты за второй камере, ретушь, локации и срочность всплывают уже в день события.</p>
+        <ul>
+          <li>Пакет: часы, кадры, видео, фотокнига, дрон</li>
+          <li>Предоплата за бронь даты и доплата за срочность</li>
+          <li>Готовое коммерческое предложение клиенту</li>
+        </ul>
+        <a class="open-btn" href="photo/">Открыть смету съёмки →</a>
+      </article>
+
       <article class="tool-card soon">
         <div class="tool-top"><span class="tag">Следующий</span><span class="audience">Идеи в работу</span></div>
         <h2>Твой инструмент</h2>
@@ -127,7 +158,7 @@
       <h2>Что дальше по развитию</h2>
       <ol class="roadmap">
         <li><strong>Публикация:</strong> GitHub Pages для каталога и, при желании, отдельный Cloudflare-проект под каждый инструмент.</li>
-        <li><strong>Аналитика:</strong> счётчик посещений и событий «использовал инструмент до конца» — смотреть надо не клики, а завершённые сценарии.</li>
+        <li><strong>Аналитика:</strong> локальные события завершённых действий уже пишутся в <code>dataLayer</code> и счётчик браузера; следующий шаг — подключить внешний счётчик, чтобы видеть интересы аудитории целиком.</li>
         <li><strong>SEO-страницы:</strong> под каждый инструмент — страница под запросы вида «калькулятор юнит-экономики WB», «смета ремонта калькулятор» и т.п.</li>
         <li><strong>Обратная связь:</strong> короткая форма «чего не хватило» прямо в инструменте.</li>
         <li><strong>Pro-версии:</strong> только после того, как бесплатное ядро доказало спрос.</li>
@@ -136,7 +167,23 @@
   </main>
 
   <footer class="wrap footer">
-    <p>РабочиеИнструменты — подборка статических MVP. Все расчёты выполняются в браузере, данные не отправляются на сервер.</p>
+    <p>РабочиеИнструменты v1.1 — подборка статических инструментов. Все расчёты выполняются в браузере, данные не отправляются на сервер.</p>
+    <p><span id="completedCounter" class="local-counter" hidden></span></p>
+    <p><a href="https://github.com/Hxncusik/work-tools">Исходный код на GitHub</a> · <a href="https://github.com/Hxncusik/work-tools/issues/new">Сообщить об ошибке или предложить тариф / сценарий</a></p>
   </footer>
+  <script src="analytics.js"></script>
+  <script>
+    (function () {
+      var el = document.getElementById('completedCounter');
+      if (!el || !window.workToolsGetCounters) return;
+      var counters = window.workToolsGetCounters();
+      var events = counters.events || {};
+      var total = Object.keys(events).reduce(function (sum, key) { return sum + events[key]; }, 0);
+      if (total > 0) {
+        el.hidden = false;
+        el.textContent = 'На этом устройстве завершено сценариев инструментов: ' + total + '.';
+      }
+    })();
+  </script>
 </body>
 </html>

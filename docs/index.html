@@ -5,13 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>АктОмат — счёт, акт и договор для самозанятых за минуту</title>
   <meta name="description" content="Генератор счёта, акта выполненных работ и договора услуг для самозанятых, ИП и фрилансеров. Налог, предоплата и сумма прописью считаются автоматически.">
+  <link rel="icon" href="../icon.svg">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <meta name="theme-color" content="#0f766e">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="АктОмат — счёт и акт для самозанятых">
+  <meta property="og:description" content="Счёт, акт, договор, сумма прописью, журнал документов и ориентировочный налог за месяц.">
+  <meta property="og:image" content="https://hxncusik.github.io/work-tools/icon.svg">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="topbar no-print">
     <div class="wrap topbar-inner">
       <a class="logo" href="../">← Все инструменты</a>
-      <span class="badge">АктОмат · MVP</span>
+      <span class="badge">АктОмат · v1.1</span>
     </div>
   </header>
 
@@ -103,6 +110,7 @@
         </fieldset>
 
         <div class="actions">
+          <button type="button" id="saveJournalBtn" class="btn">Сохранить в журнал</button>
           <button type="button" id="printBtn" class="btn primary">Печать / PDF</button>
           <button type="button" id="copyBtn" class="btn">Копировать текст</button>
           <button type="button" id="resetBtn" class="btn ghost">Сбросить</button>
@@ -123,6 +131,13 @@
         </div>
 
         <div class="card">
+          <h3>Журнал документов</h3>
+          <p id="journalTotals" class="hint">За месяц пока нет сохранённых документов.</p>
+          <div id="journalList" class="journal-list"></div>
+          <button type="button" id="exportJournalBtn" class="btn small">Экспорт журнала CSV</button>
+        </div>
+
+        <div class="card">
           <h3>Предпросмотр документа</h3>
           <div id="docPreview" class="doc-preview"></div>
         </div>
@@ -140,6 +155,7 @@
     <p class="disclaimer no-print">Шаблоны упрощённые и не заменяют юридическую консультацию. Для сложных сделок, НДС, агентских схем и госконтрактов нужен профильный юрист.</p>
   </main>
 
+  <script src="../analytics.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

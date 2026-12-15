@@ -31,5 +31,7 @@ body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:radia
 .roadmap{line-height:1.8;padding-left:22px}
 .roadmap li{margin-bottom:9px}
 .footer{color:var(--muted);padding:26px 0 40px;line-height:1.6}
+.footer a{color:var(--accent);font-weight:700}
+.local-counter{display:inline-block;background:#ede9fe;color:#5b21b6;border-radius:999px;padding:7px 12px;font-weight:800}
 @media(max-width:1020px){.tools-grid{grid-template-columns:1fr 1fr}.band-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:640px){.tools-grid,.band-grid{grid-template-columns:1fr}.topbar nav{margin-left:0}.badge{display:none}.band{padding:24px}}

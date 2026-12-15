@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ФотоСмета — калькулятор стоимости съёмки для фотографа</title>
+  <meta name="description" content="Рассчитай смету фотосъёмки: часы, второй фотограф, ретушь, видео, фотокнига, дрон, локации и выезд. Готовое коммерческое предложение клиенту.">
+  <link rel="icon" href="../icon.svg">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <meta name="theme-color" content="#be185d">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ФотоСмета — стоимость съёмки для фотографа">
+  <meta property="og:description" content="Часы, кадры, видео, локации, срочность и предоплата: смета и коммерческое предложение за минуту.">
+  <meta property="og:image" content="https://hxncusik.github.io/work-tools/icon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="wrap topbar-inner">
+      <a class="logo" href="../">← Все инструменты</a>
+      <span class="badge">ФотоСмета · v1.0</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero no-print">
+      <p class="eyebrow">Для фотографов и видеографов</p>
+      <h1>Смета съёмки, которую не стыдно отправить клиенту</h1>
+      <p>Собери пакет из часов, ретуши, видео и допуслуг — получишь прозрачную цену, предоплату и текст коммерческого предложения, который можно отправить сразу.</p>
+    </section>
+
+    <section class="layout">
+      <form class="card form-card no-print" id="calcForm" novalidate>
+        <h2>Параметры съёмки</h2>
+        <div class="grid-2">
+          <label>Клиент / событие
+            <input id="eventName" type="text" value="Свадьба: Анна и Михаил">
+          </label>
+          <label>Дата съёмки
+            <input id="eventDate" type="date" value="2026-12-20">
+          </label>
+          <label>Тип съёмки
+            <select id="shootType">
+              <option value="wedding" selected>Свадьба</option>
+              <option value="family">Семейная / портрет</option>
+              <option value="business">Бизнес / предметная</option>
+              <option value="reportage">Репортаж / событие</option>
+            </select>
+          </label>
+          <label>Часов съёмки
+            <input id="hours" type="number" min="0" step="0.5" value="8">
+          </label>
+          <label>Ставка за час, ₽
+            <input id="hourRate" type="number" min="0" step="100" value="5000">
+          </label>
+          <label>Срок готовности, дней
+            <input id="deliveryDays" type="number" min="1" step="1" value="14">
+          </label>
+        </div>
+
+        <fieldset>
+          <legend>Кадры и видео</legend>
+          <div class="grid-3">
+            <label>Фото включено в пакет, шт.
+              <input id="includedPhotos" type="number" min="0" step="1" value="300">
+            </label>
+            <label>Доп. обработанных фото, шт.
+              <input id="extraPhotos" type="number" min="0" step="1" value="0">
+            </label>
+            <label>Цена за доп. фото, ₽
+              <input id="extraPhotoPrice" type="number" min="0" step="50" value="300">
+            </label>
+            <label>Видео, минут
+              <input id="videoMinutes" type="number" min="0" step="1" value="0">
+            </label>
+            <label>Цена за минуту видео, ₽
+              <input id="videoPricePerMin" type="number" min="0" step="100" value="1500">
+            </label>
+            <label>Дополнительных локаций
+              <input id="extraLocations" type="number" min="0" step="1" value="1">
+            </label>
+            <label>Цена за локацию, ₽
+              <input id="locationPrice" type="number" min="0" step="500" value="3000">
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Команда, выезд и срочность</legend>
+          <div class="grid-3">
+            <label>Часов второго фотографа
+              <input id="secondShooterHours" type="number" min="0" step="0.5" value="0">
+            </label>
+            <label>Ставка второго, ₽/час
+              <input id="secondShooterRate" type="number" min="0" step="100" value="3000">
+            </label>
+            <label>Выезд всего, км
+              <input id="travelKm" type="number" min="0" step="1" value="0">
+            </label>
+            <label>Включено в цену, км
+              <input id="includedKm" type="number" min="0" step="1" value="20">
+            </label>
+            <label>Цена за км сверх лимита, ₽
+              <input id="pricePerKm" type="number" min="0" step="5" value="40">
+            </label>
+            <label>Срочность обработки
+              <select id="rushLevel">
+                <option value="none" selected>Обычная (полная цена)</option>
+                <option value="week">В течение недели (+25%)</option>
+                <option value="express">48 часов (+50%)</option>
+              </select>
+            </label>
+            <label>Скидка, %
+              <input id="discountPct" type="number" min="0" max="50" step="1" value="0">
+            </label>
+            <label>Предоплата для брони даты, %
+              <input id="prepayPct" type="number" min="0" max="100" step="1" value="30">
+            </label>
+          </div>
+          <div class="checks">
+            <label class="check"><input id="albumIncluded" type="checkbox"> Фотокнига</label>
+            <label class="check"><input id="droneIncluded" type="checkbox"> Съёмка с дрона</label>
+          </div>
+          <div class="grid-3">
+            <label>Фотокнига, ₽ <input id="albumPrice" type="number" min="0" step="500" value="12000"></label>
+            <label>Дрон, ₽ <input id="dronePrice" type="number" min="0" step="500" value="8000"></label>
+          </div>
+        </fieldset>
+
+        <div class="actions">
+          <button type="button" id="copyBtn" class="btn primary">Копировать коммерческое предложение</button>
+          <button type="button" id="printBtn" class="btn">Печать сметы</button>
+        </div>
+        <p id="formStatus" class="form-status" role="status"></p>
+      </form>
+
+      <aside class="results">
+        <div class="card total-card">
+          <p class="label">Итого за съёмку</p>
+          <p id="grandTotal" class="grand-total">—</p>
+          <p id="perHourValue" class="per-hour">—</p>
+          <div class="meta-grid">
+            <div><span>Предоплата</span><strong id="prepayValue">—</strong></div>
+            <div><span>Остаток</span><strong id="remainValue">—</strong></div>
+            <div><span>Готовность</span><strong id="deliveryValue">—</strong></div>
+          </div>
+          <p id="includedNote" class="included-note"></p>
+        </div>
+
+        <div class="card">
+          <h3>Разбор сметы</h3>
+          <table class="lines"><tbody id="linesBody"></tbody></table>
+        </div>
+      </aside>
+    </section>
+
+    <p class="disclaimer no-print">Условия бронирования даты, предоплаты и сроков готовности фиксируй в договоре или переписке до начала работы. Цены — ориентиры, правь под свой рынок.</p>
+  </main>
+
+  <script src="../analytics.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

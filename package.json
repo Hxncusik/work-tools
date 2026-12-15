@@ -1,0 +1,10 @@
+{
+  "name": "work-tools",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Free browser tools for marketplace sellers, repair crews, self-employed people, cleaning services, realtors, tutors and photographers.",
+  "scripts": {
+    "test": "node tests/verify-tools.js && node tests/verify-dom.js",
+    "check": "node --check mpprofit/app.js && node --check remont/app.js && node --check docs/app.js && node --check cleaning/app.js && node --check realtor/app.js && node --check tutor/app.js && node --check photo/app.js && node --check analytics.js"
+  }
+}

@@ -27,6 +27,7 @@ var CEIL_FINISHES = {
 };
 
 function num(v) { var n = parseFloat(v); return isFinite(n) && n > 0 ? n : 0; }
+function round2(v) { return Math.round(v * 100) / 100; }
 function line(label, total) { return { label: label, total: Math.round(total * 100) / 100 }; }
 function sumLines(lines) { return lines.reduce(function (s, l) { return s + l.total; }, 0); }
 
@@ -69,6 +70,17 @@ function calculate(inp) {
   var contingencyAmount = afterDiscount * num(inp.contingencyPct) / 100;
   var total = afterDiscount + contingencyAmount;
 
+  /* График платежей: аванс + промежуточный этап + финальный расчёт = 100%. */
+  var advancePct = Math.min(90, num(inp.advancePct));
+  var finalPct = Math.min(num(inp.finalPct), Math.max(0, 100 - advancePct));
+  var midPct = Math.max(0, 100 - advancePct - finalPct);
+  var paymentStages = {
+    advancePct: advancePct, midPct: midPct, finalPct: finalPct,
+    advanceAmount: round2(total * advancePct / 100),
+    midStageAmount: round2(total * midPct / 100),
+    finalStageAmount: round2(total * finalPct / 100)
+  };
+
   var quantities = [];
 
   var paintArea = 0;
@@ -96,7 +108,7 @@ function calculate(inp) {
     works: works, materials: materials, extras: extras,
     worksTotal: worksTotal, materialsTotal: materialsTotal, extrasTotal: extrasTotal,
     gross: gross, discountAmount: discountAmount, contingencyAmount: contingencyAmount,
-    total: total, perM2: floorArea > 0 ? total / floorArea : 0,
+    total: total, perM2: floorArea > 0 ? total / floorArea : 0, paymentStages: paymentStages,
     quantities: quantities
   };
 }
@@ -119,8 +131,9 @@ if (typeof document !== 'undefined') {
     'prepRate', 'dismantleRate', 'reservePct',
     'electroPoints', 'electroPrice', 'plumbingPoints', 'plumbingPrice',
     'garbageBags', 'garbagePrice', 'dismantleEnabled',
-    'discountPct', 'contingencyPct'
+    'discountPct', 'contingencyPct', 'advancePct', 'finalPct'
   ];
+  var STORAGE_KEY = 'remontsmeta-draft-v1';
   var els = {};
   FIELD_IDS.forEach(function (id) { els[id] = document.getElementById(id); });
   var lastResult = null;
@@ -149,7 +162,7 @@ if (typeof document !== 'undefined') {
     });
   }
 
-  function recalc() {
+  function recalc(saveState) {
     lastInput = readInput();
     lastResult = calculate(lastInput);
 
@@ -170,6 +183,18 @@ if (typeof document !== 'undefined') {
     document.getElementById('extrasTotal').textContent = fmtMoney(lastResult.extrasTotal);
     document.getElementById('discountValue').textContent = '− ' + fmtMoney(lastResult.discountAmount);
     document.getElementById('contingencyValue').textContent = '+ ' + fmtMoney(lastResult.contingencyAmount);
+
+    var stages = lastResult.paymentStages;
+    document.getElementById('advanceLabel').textContent = 'Аванс (' + stages.advancePct + '%)';
+    document.getElementById('midStageLabel').textContent = 'Промежуточный этап (' + stages.midPct + '%)';
+    document.getElementById('finalStageLabel').textContent = 'Финальный расчёт (' + stages.finalPct + '%)';
+    document.getElementById('advanceValue').textContent = fmtMoney(stages.advanceAmount);
+    document.getElementById('midStageValue').textContent = fmtMoney(stages.midStageAmount);
+    document.getElementById('finalStageValue').textContent = fmtMoney(stages.finalStageAmount);
+
+    if (saveState) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(lastInput)); } catch (e) { /* ignore */ }
+    }
 
     var list = document.getElementById('qtyList');
     list.innerHTML = '';
@@ -203,6 +228,9 @@ if (typeof document !== 'undefined') {
     }
     lines.push('');
     lines.push('Скидка: ' + moneyFmt.format(r.discountAmount) + ' · Непредвиденные: ' + moneyFmt.format(r.contingencyAmount));
+    lines.push('Платежи: аванс ' + r.paymentStages.advancePct + '% — ' + moneyFmt.format(r.paymentStages.advanceAmount) +
+      '; промежуточный этап ' + r.paymentStages.midPct + '% — ' + moneyFmt.format(r.paymentStages.midStageAmount) +
+      '; финальный расчёт ' + r.paymentStages.finalPct + '% — ' + moneyFmt.format(r.paymentStages.finalStageAmount));
     lines.push('ИТОГО: ' + moneyFmt.format(r.total) + ' (' + fmtMoney(r.perM2) + ' / м²)');
     lines.push('');
     lines.push('Расход материалов:');
@@ -218,9 +246,21 @@ if (typeof document !== 'undefined') {
   }
 
   function init() {
+    try {
+      var saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        var data = JSON.parse(saved);
+        Object.keys(data).forEach(function (k) {
+          if (!els[k]) return;
+          if (els[k].type === 'checkbox') els[k].checked = !!data[k];
+          else els[k].value = data[k];
+        });
+      }
+    } catch (e) { /* ignore */ }
+
     FIELD_IDS.forEach(function (id) {
-      if (els[id]) els[id].addEventListener('input', recalc);
-      if (els[id]) els[id].addEventListener('change', recalc);
+      if (els[id]) els[id].addEventListener('input', function () { recalc(true); });
+      if (els[id]) els[id].addEventListener('change', function () { recalc(true); });
     });
 
     els.repairType.addEventListener('change', function () {

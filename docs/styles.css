@@ -32,6 +32,13 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(15,118,110,.3);bo
 .sum-row.big{font-size:1.15rem}.sum-row.big strong{font-size:1.3rem}
 .sum-row.net{border-bottom:none;color:var(--brand)}
 .hint{color:var(--muted);font-size:.88rem;line-height:1.5}
+.btn.small{padding:8px 12px;font-size:.88rem;margin-top:10px}
+.journal-list{display:grid;gap:8px}
+.journal-item{border:1px solid var(--line);border-radius:11px;padding:9px 11px;background:#f7fbf9}
+.journal-item .j-name{font-weight:800;font-size:.9rem}
+.journal-item .j-meta{color:var(--muted);font-size:.82rem}
+.journal-item .row-actions{display:flex;gap:7px;margin-top:7px}
+.small-btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 9px;font-weight:700;font-size:.82rem;cursor:pointer}
 .doc-preview{font-size:.86rem;line-height:1.55;background:#fbfdfc;border:1px solid var(--line);border-radius:12px;padding:16px;max-height:460px;overflow:auto}
 .doc-section{margin-top:22px}
 .doc-head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}

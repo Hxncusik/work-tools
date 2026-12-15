@@ -152,7 +152,7 @@ if (typeof module !== 'undefined' && module.exports) {
 /* ---------- DOM ---------- */
 if (typeof document !== 'undefined') {
   var FIELD_IDS = [
-    'objectType', 'area', 'cleanType', 'baseRate', 'dirtLevel', 'furnitureLevel',
+    'objectType', 'area', 'cleanType', 'baseRate', 'dirtLevel', 'furnitureLevel', 'frequency',
     'bathrooms', 'bathroomPrice', 'minOrder',
     'windows', 'windowPrice', 'balconies', 'balconyPrice', 'sofas', 'sofaPrice',
     'kitchenDegrease', 'fridgeInside', 'ovenInside', 'ecoChemistry', 'hasPets', 'urgent',
@@ -163,6 +163,29 @@ if (typeof document !== 'undefined') {
   FIELD_IDS.forEach(function (id) { els[id] = document.getElementById(id); });
   var lastResult = null;
   var lastInput = null;
+  var CHECKED_KEY = 'chistyj-raschet-checked-v1';
+  var checkedTasks = [];
+  try {
+    var parsedChecked = JSON.parse(localStorage.getItem(CHECKED_KEY) || '[]');
+    if (Array.isArray(parsedChecked)) checkedTasks = parsedChecked;
+  } catch (e) { /* ignore */ }
+
+  function saveCheckedTasks() {
+    try { localStorage.setItem(CHECKED_KEY, JSON.stringify(checkedTasks)); } catch (e) { /* ignore */ }
+  }
+
+  function updateChecklistProgress() {
+    var total = 0;
+    var done = 0;
+    (lastResult ? lastResult.checklist : []).forEach(function (it) {
+      if (!it.zone) {
+        total += 1;
+        if (checkedTasks.indexOf(it.label) !== -1) done += 1;
+      }
+    });
+    document.getElementById('checklistProgress').textContent =
+      'Выполнено: ' + done + ' из ' + total + (total > 0 && done === total ? ' — уборка завершена ✓' : '');
+  }
 
   function readInput() {
     var inp = {};
@@ -192,10 +215,30 @@ if (typeof document !== 'undefined') {
     ul.innerHTML = '';
     lastResult.checklist.forEach(function (it) {
       var li = document.createElement('li');
-      if (it.zone) li.className = 'zone';
-      li.textContent = it.label;
+      if (it.zone) {
+        li.className = 'zone';
+        li.textContent = it.label;
+      } else {
+        li.className = 'task' + (checkedTasks.indexOf(it.label) !== -1 ? ' done' : '');
+        var cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = checkedTasks.indexOf(it.label) !== -1;
+        cb.setAttribute('aria-label', it.label);
+        cb.addEventListener('change', function () {
+          if (cb.checked && checkedTasks.indexOf(it.label) === -1) checkedTasks.push(it.label);
+          if (!cb.checked) checkedTasks = checkedTasks.filter(function (x) { return x !== it.label; });
+          saveCheckedTasks();
+          li.classList.toggle('done', cb.checked);
+          updateChecklistProgress();
+        });
+        var span = document.createElement('span');
+        span.textContent = it.label;
+        li.appendChild(cb);
+        li.appendChild(span);
+      }
       ul.appendChild(li);
     });
+    updateChecklistProgress();
   }
 
   function recalc() {
@@ -230,6 +273,12 @@ if (typeof document !== 'undefined') {
         els[id].addEventListener('input', recalc);
         els[id].addEventListener('change', recalc);
       }
+    });
+
+    els.frequency.addEventListener('change', function () {
+      var discounts = { once: 0, biweekly: 10, weekly: 20, monthly: 5 };
+      if (els.discountPct) els.discountPct.value = discounts[els.frequency.value] || 0;
+      recalc();
     });
 
     els.cleanType.addEventListener('change', function () {

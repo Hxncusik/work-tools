@@ -5,6 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MPProfit — калькулятор юнит-экономики маркетплейсов</title>
   <meta name="description" content="Бесплатный калькулятор прибыли товара на Wildberries, Ozon и Яндекс Маркете: комиссия, логистика, реклама, возвраты, налоги, точка безубыточности.">
+  <link rel="icon" href="../icon.svg">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <meta name="theme-color" content="#6d28d9">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="MPProfit — юнит-экономика маркетплейсов">
+  <meta property="og:description" content="Прибыль товара, точка безубыточности, максимальный ДРР и прогноз прибыли в месяц для продавцов WB, Ozon и Маркета.">
+  <meta property="og:image" content="https://hxncusik.github.io/work-tools/icon.svg">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -16,7 +23,7 @@
         <a href="#scenarios">Сценарии</a>
         <a href="#how">Как считается</a>
       </nav>
-      <span class="badge">MVP · бесплатно · без регистрации</span>
+      <span class="badge">v1.1 · бесплатно · без регистрации</span>
     </div>
   </header>
 
@@ -121,6 +128,12 @@
             <label>Желаемая чистая маржа, %
               <input id="targetMarginPct" type="number" min="0" max="90" step="0.1" value="20">
             </label>
+            <label>Продаж в месяц, ед.
+              <input id="monthlyUnits" type="number" min="0" step="1" value="100">
+            </label>
+            <label>Постоянные расходы в месяц, ₽
+              <input id="monthlyFixedCosts" type="number" min="0" step="100" value="5000">
+            </label>
           </div>
           <p class="hint">Возвратные потери распределяются на проданные единицы: чем выше доля возвратов, тем дороже каждый фактический выкуп.</p>
         </fieldset>
@@ -156,6 +169,14 @@
           <div class="card stat">
             <p class="label">Цена для целевой маржи</p>
             <p id="recommendedValue" class="stat-value">—</p>
+          </div>
+          <div class="card stat">
+            <p class="label">Макс. ДРР при целевой марже</p>
+            <p id="maxAdValue" class="stat-value">—</p>
+          </div>
+          <div class="card stat">
+            <p class="label">Прогноз прибыли в месяц</p>
+            <p id="monthlyValue" class="stat-value">—</p>
           </div>
         </div>
 
@@ -206,9 +227,10 @@
   </main>
 
   <footer class="wrap footer">
-    <p>MPProfit — MVP-калькулятор юнит-экономики для селлеров. Следующий шаг развития: автообновление тарифов площадок, импорт товаров из WB/Ozon и командный доступ.</p>
+    <p>MPProfit v1.1 — калькулятор юнит-экономики для селлеров. Следующий шаг развития: автообновление тарифов площадок, импорт товаров из WB/Ozon и командный доступ.</p>
   </footer>
 
+  <script src="../analytics.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
