@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ЧистыйРасчёт — калькулятор уборки с чек-листом</title>
+  <meta name="description" content="Рассчитай стоимость уборки квартиры, дома или офиса: тип уборки, загрязнённость, окна, санузлы и экстра-услуги. Плюс готовый чек-лист для клинера.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="wrap topbar-inner">
+      <a class="logo" href="../">← Все инструменты</a>
+      <span class="badge">ЧистыйРасчёт · MVP</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero no-print">
+      <p class="eyebrow">Для клининговых компаний и клиентов</p>
+      <h1>Цена уборки без сюрпризов</h1>
+      <p>Один и тот же расчёт для обеих сторон: видно, за что платит клиент и что именно должен сделать клинер. Бонусом — чек-лист под выбранный тип уборки.</p>
+    </section>
+
+    <section class="layout">
+      <form class="card form-card no-print" id="calcForm" novalidate>
+        <h2>Параметры уборки</h2>
+        <div class="grid-3">
+          <label>Тип объекта
+            <select id="objectType">
+              <option value="flat" selected>Квартира</option>
+              <option value="house">Дом / коттедж</option>
+              <option value="office">Офис</option>
+            </select>
+          </label>
+          <label>Площадь, м²
+            <input id="area" type="number" min="0" step="1" value="54">
+          </label>
+          <label>Тип уборки
+            <select id="cleanType">
+              <option value="maintain">Поддерживающая</option>
+              <option value="general" selected>Генеральная</option>
+              <option value="repair">После ремонта</option>
+              <option value="moving">Переезд / продажа</option>
+            </select>
+          </label>
+          <label>Базовая ставка, ₽/м²
+            <input id="baseRate" type="number" min="0" step="5" value="160">
+          </label>
+          <label>Загрязнённость
+            <select id="dirtLevel">
+              <option value="normal" selected>Обычная</option>
+              <option value="heavy">Сильная</option>
+              <option value="extreme">Очень грязно / запущена</option>
+            </select>
+          </label>
+          <label>Мебель и вещи
+            <select id="furnitureLevel">
+              <option value="empty">Пустое помещение</option>
+              <option value="normal" selected>Обычная обстановка</option>
+              <option value="cluttered">Много вещей, заставлено</option>
+            </select>
+          </label>
+          <label>Санузлов всего
+            <input id="bathrooms" type="number" min="0" step="1" value="2">
+          </label>
+          <label>Доплата за санузел сверх первого, ₽
+            <input id="bathroomPrice" type="number" min="0" step="50" value="500">
+          </label>
+          <label>Минимальный заказ, ₽
+            <input id="minOrder" type="number" min="0" step="100" value="2500">
+          </label>
+        </div>
+
+        <fieldset>
+          <legend>Окна и экстра-услуги</legend>
+          <div class="grid-3">
+            <label>Окон (включая балконные блоки)
+              <input id="windows" type="number" min="0" step="1" value="4">
+            </label>
+            <label>Цена за окно, ₽
+              <input id="windowPrice" type="number" min="0" step="50" value="600">
+            </label>
+            <label>Балконов / лоджий
+              <input id="balconies" type="number" min="0" step="1" value="0">
+            </label>
+            <label>Цена за балкон, ₽
+              <input id="balconyPrice" type="number" min="0" step="50" value="1200">
+            </label>
+            <label>Диванов / кресел (химчистка)
+              <input id="sofas" type="number" min="0" step="1" value="0">
+            </label>
+            <label>Химчистка, ₽/место
+              <input id="sofaPrice" type="number" min="0" step="100" value="1800">
+            </label>
+          </div>
+          <div class="checks">
+            <label class="check"><input id="kitchenDegrease" type="checkbox" checked> Обезжиривание кухни</label>
+            <label class="check"><input id="fridgeInside" type="checkbox"> Холодильник изнутри</label>
+            <label class="check"><input id="ovenInside" type="checkbox"> Духовка изнутри</label>
+            <label class="check"><input id="ecoChemistry" type="checkbox"> Эко-химия (+10%)</label>
+            <label class="check"><input id="hasPets" type="checkbox"> Домашние животные (+10%)</label>
+            <label class="check"><input id="urgent" type="checkbox"> Срочный выезд сегодня (+20%)</label>
+          </div>
+          <div class="grid-3">
+            <label>Кухня: обезжиривание, ₽ <input id="kitchenPrice" type="number" min="0" step="50" value="1500"></label>
+            <label>Холодильник, ₽ <input id="fridgePrice" type="number" min="0" step="50" value="700"></label>
+            <label>Духовка, ₽ <input id="ovenPrice" type="number" min="0" step="50" value="900"></label>
+            <label>Скидка постоянному клиенту, % <input id="discountPct" type="number" min="0" max="50" step="1" value="0"></label>
+          </div>
+        </fieldset>
+
+        <div class="actions">
+          <button type="button" id="copyBtn" class="btn primary">Копировать расчёт и чек-лист</button>
+          <button type="button" id="printBtn" class="btn">Печать</button>
+        </div>
+        <p id="formStatus" class="form-status" role="status"></p>
+      </form>
+
+      <aside class="results">
+        <div class="card total-card">
+          <p class="label">Итоговая стоимость</p>
+          <p id="grandTotal" class="grand-total">—</p>
+          <p id="perM2Value" class="per-m2">—</p>
+          <div class="meta-grid">
+            <div><span>Длительность</span><strong id="durationValue">—</strong></div>
+            <div><span>Клинеров</span><strong id="teamValue">—</strong></div>
+            <div><span>Эффективная ставка</span><strong id="rateValue">—</strong></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Разбор цены</h3>
+          <table class="lines"><tbody id="linesBody"></tbody></table>
+        </div>
+
+        <div class="card">
+          <h3>Чек-лист клинера</h3>
+          <ul id="checklist" class="checklist"></ul>
+        </div>
+      </aside>
+    </section>
+
+    <p class="disclaimer no-print">Ставки — стартовые ориентиры для крупного города. Клинингу важно фиксировать ставку и допуслуги в заказе, клиенту — сверяться с чек-листом при приёмке.</p>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

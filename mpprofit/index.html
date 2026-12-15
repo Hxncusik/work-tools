@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MPProfit — калькулятор юнит-экономики маркетплейсов</title>
+  <meta name="description" content="Бесплатный калькулятор прибыли товара на Wildberries, Ozon и Яндекс Маркете: комиссия, логистика, реклама, возвраты, налоги, точка безубыточности.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="logo" href="#top">MP<span>Profit</span></a>
+      <nav>
+        <a href="#calculator">Калькулятор</a>
+        <a href="#scenarios">Сценарии</a>
+        <a href="#how">Как считается</a>
+      </nav>
+      <span class="badge">MVP · бесплатно · без регистрации</span>
+    </div>
+  </header>
+
+  <main id="top" class="wrap">
+    <section class="hero">
+      <p class="eyebrow">Для продавцов WB · Ozon · Яндекс Маркета</p>
+      <h1>Сколько ты реально зарабатываешь с одного товара?</h1>
+      <p class="lead">Рассчитай чистую прибыль с учётом комиссии площадки, логистики, хранения, рекламы, возвратов и налога. Узнай точку безубыточности и цену для желаемой маржи — без дорогой подписки на сервисы аналитики.</p>
+      <div class="hero-points">
+        <span>✓ Данные хранятся только в твоём браузере</span>
+        <span>✓ Работает сразу после открытия файла</span>
+        <span>✓ Сравнение нескольких товаров и цен</span>
+      </div>
+    </section>
+
+    <section id="calculator" class="layout">
+      <form class="card form-card" id="calcForm" novalidate>
+        <div class="card-head">
+          <h2>Параметры товара</h2>
+          <div class="preset-row" role="group" aria-label="Примеры товаров">
+            <button type="button" class="chip" data-example="cosmetics">Косметика</button>
+            <button type="button" class="chip" data-example="fashion">Одежда</button>
+            <button type="button" class="chip" data-example="electronics">Электроника</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <label>Площадка (подставит ориентиры комиссии)
+            <select id="platform">
+              <option value="wb">Wildberries</option>
+              <option value="ozon">Ozon</option>
+              <option value="yandex">Яндекс Маркет</option>
+              <option value="custom">Свои значения</option>
+            </select>
+          </label>
+          <label>Название сценария
+            <input id="scenarioName" type="text" placeholder="Например: Крем для лица, WB">
+          </label>
+        </div>
+
+        <fieldset>
+          <legend>Себестоимость</legend>
+          <div class="grid-3">
+            <label>Закупка / производство, ₽
+              <input id="productCost" type="number" min="0" step="0.01" value="420">
+            </label>
+            <label>Упаковка, ₽
+              <input id="packagingCost" type="number" min="0" step="0.01" value="30">
+            </label>
+            <label>Доставка до склада, ₽/ед.
+              <input id="inboundCost" type="number" min="0" step="0.01" value="18">
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Цена и расходы площадки</legend>
+          <div class="grid-3">
+            <label>Цена продажи, ₽
+              <input id="price" type="number" min="0" step="0.01" value="1490">
+            </label>
+            <label>Комиссия площадки, %
+              <input id="commissionPct" type="number" min="0" max="99" step="0.1" value="18">
+            </label>
+            <label>Платёжный эквайринг, %
+              <input id="paymentPct" type="number" min="0" max="20" step="0.1" value="1.5">
+            </label>
+            <label>Логистика до покупателя, ₽
+              <input id="outboundLogistics" type="number" min="0" step="0.01" value="65">
+            </label>
+            <label>Хранение, ₽/ед.
+              <input id="storageCost" type="number" min="0" step="0.01" value="8">
+            </label>
+            <label>Обработка заказа, ₽
+              <input id="fulfillmentCost" type="number" min="0" step="0.01" value="25">
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Реклама, возвраты и налоги</legend>
+          <div class="grid-3">
+            <label>Реклама (ДРР), % от цены
+              <input id="adPct" type="number" min="0" max="99" step="0.1" value="8">
+            </label>
+            <label>Доля возвратов среди заказов, %
+              <input id="returnRatePct" type="number" min="0" max="90" step="0.1" value="12">
+            </label>
+            <label>Убыток на один возврат, ₽
+              <input id="returnLoss" type="number" min="0" step="0.01" value="80">
+            </label>
+            <label>Налогообложение
+              <select id="taxMethod">
+                <option value="revenue">Налог с выручки (УСН «Доходы», самозанятость)</option>
+                <option value="profit">Налог с прибыли (УСН «Доходы − расходы»)</option>
+                <option value="none">Без налога в модели</option>
+              </select>
+            </label>
+            <label>Ставка налога, %
+              <input id="taxRatePct" type="number" min="0" max="50" step="0.1" value="6">
+            </label>
+            <label>Желаемая чистая маржа, %
+              <input id="targetMarginPct" type="number" min="0" max="90" step="0.1" value="20">
+            </label>
+          </div>
+          <p class="hint">Возвратные потери распределяются на проданные единицы: чем выше доля возвратов, тем дороже каждый фактический выкуп.</p>
+        </fieldset>
+
+        <div class="actions">
+          <button type="button" id="saveScenarioBtn" class="btn primary">Сохранить сценарий</button>
+          <button type="button" id="copyBtn" class="btn">Копировать итог</button>
+          <button type="button" id="resetBtn" class="btn ghost">Сбросить</button>
+        </div>
+        <p id="formStatus" class="form-status" role="status" aria-live="polite"></p>
+      </form>
+
+      <aside class="results" aria-live="polite">
+        <div class="card profit-card">
+          <p class="label">Чистая прибыль с 1 единицы</p>
+          <p id="profitValue" class="profit-value">—</p>
+          <p id="profitVerdict" class="profit-verdict">Заполни параметры слева</p>
+        </div>
+
+        <div class="stats-grid">
+          <div class="card stat">
+            <p class="label">Маржа от цены</p>
+            <p id="marginValue" class="stat-value">—</p>
+          </div>
+          <div class="card stat">
+            <p class="label">ROI на вложенные в товар</p>
+            <p id="roiValue" class="stat-value">—</p>
+          </div>
+          <div class="card stat">
+            <p class="label">Точка безубыточности</p>
+            <p id="breakevenValue" class="stat-value">—</p>
+          </div>
+          <div class="card stat">
+            <p class="label">Цена для целевой маржи</p>
+            <p id="recommendedValue" class="stat-value">—</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Куда уходит цена</h3>
+          <div id="breakdown" class="breakdown"></div>
+        </div>
+
+        <div class="card">
+          <h3>Чувствительность к цене</h3>
+          <p class="hint">Прибыль с единицы при изменении цены продажи:</p>
+          <div id="sensitivity" class="sensitivity"></div>
+          <p class="hint">Прибыль со 100 проданных единиц по текущей цене: <strong id="profit100Value">—</strong></p>
+        </div>
+      </aside>
+    </section>
+
+    <section id="scenarios" class="card scenarios-card">
+      <div class="card-head">
+        <h2>Сохранённые сценарии</h2>
+        <button type="button" id="exportCsvBtn" class="btn">Экспорт CSV</button>
+      </div>
+      <p class="hint">Сравнивай товары, площадки и ценовые гипотезы. Сценарии хранятся локально в браузере (localStorage).</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Сценарий</th><th>Цена</th><th>Прибыль / ед.</th><th>Маржа</th><th>ROI</th><th>Безубыточность</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="scenarioBody">
+            <tr><td colspan="7" class="empty">Пока нет сохранённых сценариев. Нажми «Сохранить сценарий» после расчёта.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="how" class="card how-card">
+      <h2>Как считается</h2>
+      <div class="how-grid">
+        <div><strong>1. Процентные расходы</strong><p>Комиссия, эквайринг и реклама считаются от цены продажи.</p></div>
+        <div><strong>2. Фиксированные расходы</strong><p>Себестоимость, упаковка, логистика, хранение и обработка заказа — в рублях за единицу.</p></div>
+        <div><strong>3. Возвраты</strong><p>Убыток на возврат распределяется только на выкупленные единицы.</p></div>
+        <div><strong>4. Налог</strong><p>Режим «с выручки» или «с прибыли» переключается отдельно; ставка тоже редактируется вручную.</p></div>
+      </div>
+      <p class="disclaimer">Модель ориентировочная: тарифы площадок, программ лояльности, субсидий и налоговых режимов меняются. Проверяй актуальные условия для своей категории и ниши перед установкой цен. Это не налоговая консультация.</p>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <p>MPProfit — MVP-калькулятор юнит-экономики для селлеров. Следующий шаг развития: автообновление тарифов площадок, импорт товаров из WB/Ozon и командный доступ.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+:root{--bg:#f2f7f5;--card:#fff;--ink:#17352b;--muted:#60756c;--line:#dce8e2;--brand:#0f766e;--brand2:#14b8a6;--radius:18px;--shadow:0 10px 28px rgba(15,60,50,.08)}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:radial-gradient(800px 360px at 10% -5%,rgba(20,184,166,.16),transparent 60%),var(--bg);color:var(--ink)}
+.wrap{width:min(1220px,calc(100% - 32px));margin:0 auto}
+.topbar{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar-inner{display:flex;justify-content:space-between;align-items:center;padding:13px 0}
+.logo{color:var(--ink);text-decoration:none;font-weight:800}
+.badge{background:var(--ink);color:#fff;border-radius:999px;padding:6px 12px;font-size:.8rem;font-weight:700}
+.hero{padding:38px 0 22px;max-width:780px}
+.eyebrow{color:var(--brand);font-weight:800;text-transform:uppercase;letter-spacing:.07em;font-size:.76rem}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);margin:8px 0 12px;letter-spacing:-.03em;line-height:1.05}
+.hero p:last-child{color:var(--muted);line-height:1.6;font-size:1.08rem}
+.layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(360px,.9fr);gap:22px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+.card h2{margin-top:0}.card h3{margin:0 0 12px}
+fieldset{border:1px solid var(--line);border-radius:14px;padding:14px;margin:16px 0}
+legend{font-weight:800;padding:0 6px}
+label{display:grid;gap:6px;font-size:.92rem;font-weight:600;color:#335146}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 11px;font:inherit;font-weight:600;background:#f7fbf9;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(15,118,110,.3);border-color:var(--brand);background:#fff}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-top:12px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:11px;padding:11px 16px;font-weight:800;cursor:pointer}
+.btn.primary{background:linear-gradient(90deg,var(--brand),var(--brand2));border:none;color:#fff}
+.btn.ghost{color:var(--muted)}
+.form-status{min-height:1.3em;color:var(--brand);font-weight:700}
+.side{display:grid;gap:16px;position:sticky;top:76px}
+.side .card{padding:18px}
+.sum-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.sum-row span{color:var(--muted)}
+.sum-row.big{font-size:1.15rem}.sum-row.big strong{font-size:1.3rem}
+.sum-row.net{border-bottom:none;color:var(--brand)}
+.hint{color:var(--muted);font-size:.88rem;line-height:1.5}
+.doc-preview{font-size:.86rem;line-height:1.55;background:#fbfdfc;border:1px solid var(--line);border-radius:12px;padding:16px;max-height:460px;overflow:auto}
+.doc-section{margin-top:22px}
+.doc-head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+.doc-page{background:#fff;border:1px solid var(--line);border-radius:8px;padding:42px 48px;line-height:1.65;font-size:1rem;box-shadow:0 4px 18px rgba(16,24,40,.06)}
+.doc-page h2{text-align:center;margin:0 0 6px;font-size:1.35rem;text-transform:uppercase;letter-spacing:.02em}
+.doc-page .doc-meta{text-align:center;color:var(--muted);margin-bottom:22px}
+.doc-page table{border-collapse:collapse;width:100%;margin:16px 0}
+.doc-page th,.doc-page td{border:1px solid #cbd5e1;padding:9px 11px;text-align:left}
+.doc-page th{background:#f1f5f4}
+.doc-page .right{text-align:right}
+.doc-page .signs{display:grid;grid-template-columns:1fr 1fr;gap:36px;margin-top:42px}
+.doc-page .sign-line{border-top:1px solid var(--ink);margin-top:44px;padding-top:6px;color:var(--muted);font-size:.88rem}
+.disclaimer{background:#fffaeb;border:1px solid #fedf89;color:#92400e;border-radius:12px;padding:13px 15px;margin:20px 0 34px;line-height:1.55}
+@media(max-width:980px){.layout{grid-template-columns:1fr}.side{position:static}}
+@media(max-width:640px){.grid-2,.grid-3{grid-template-columns:1fr}.doc-page{padding:24px 18px}.doc-page .signs{grid-template-columns:1fr}}
+@media print{
+  body{background:#fff}
+  .no-print,.topbar,.hero,.form-card,.side,.doc-head,.disclaimer{display:none!important}
+  .wrap{width:100%}
+  .doc-section{box-shadow:none;border:none;padding:0;margin:0}
+  .doc-page{border:none;box-shadow:none;padding:0}
+}

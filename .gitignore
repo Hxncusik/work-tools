@@ -1,0 +1,4 @@
+# Harness / agent state — not part of the published websites
+.harness/
+skills/
+*.bak

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ОбъектГотов — презентация квартиры для риелтора с ипотекой</title>
+  <meta name="description" content="Собери презентацию объекта недвижимости для клиента: цена за метр, ипотечный платёж, первоначальный взнос, сопутствующие расходы и преимущества квартиры.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="wrap topbar-inner">
+      <a class="logo" href="../">← Все инструменты</a>
+      <span class="badge">ОбъектГотов · MVP</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero no-print">
+      <p class="eyebrow">Для риелторов и продавцов недвижимости</p>
+      <h1>Презентация квартиры клиенту — за 5 минут</h1>
+      <p>Заполни параметры объекта один раз: получишь красивую карточку с ценой за метр, ипотечным платежом, первоначальным взносом и полным бюджетом покупки. Готово к печати, PDF и отправке в мессенджер.</p>
+    </section>
+
+    <section class="layout">
+      <form class="card form-card no-print" id="calcForm" novalidate>
+        <h2>Объект</h2>
+        <div class="grid-2">
+          <label>Адрес / название ЖК
+            <input id="address" type="text" value="ул. Тверская, 12 · «Северный парк»">
+          </label>
+          <label>Ссылка на фото (необязательно)
+            <input id="photoUrl" type="url" placeholder="https://…">
+          </label>
+          <label>Цена продажи, ₽
+            <input id="price" type="number" min="0" step="1000" value="12500000">
+          </label>
+          <label>Комнат
+            <input id="rooms" type="number" min="0" step="1" value="2">
+          </label>
+          <label>Общая площадь, м²
+            <input id="totalArea" type="number" min="0" step="0.1" value="58.4">
+          </label>
+          <label>Жилая площадь, м²
+            <input id="livingArea" type="number" min="0" step="0.1" value="34.2">
+          </label>
+          <label>Кухня, м²
+            <input id="kitchenArea" type="number" min="0" step="0.1" value="11.6">
+          </label>
+          <label>Этаж / всего этажей
+            <input id="floor" type="text" value="7 / 16">
+          </label>
+          <label>Год постройки дома
+            <input id="builtYear" type="number" step="1" value="2021">
+          </label>
+          <label>Телефон для показа
+            <input id="agentPhone" type="tel" value="+7 (___) ___-__-__" placeholder="+7 ...">
+          </label>
+        </div>
+        <label style="margin-top:12px">Преимущества (каждое с новой строки)
+          <textarea id="advantages" rows="4">Светлая комната с видом во двор без машин
+Ремонт «заезжай и живи», встроенная кухня
+До метро 8 минут пешком
+Тихий этаж, лоджия утеплена</textarea>
+        </label>
+        <label style="margin-top:12px">Инфраструктура рядом (каждая с новой строки)
+          <textarea id="infra" rows="3">Школа № 42 — через дорогу
+ТЦ и продуктовый магазин в этом доме
+Парк «Северный» — 300 м</textarea>
+        </label>
+
+        <fieldset>
+          <legend>Ипотека и бюджет покупки</legend>
+          <div class="grid-3">
+            <label>Первоначальный взнос, %
+              <input id="downPaymentPct" type="number" min="0" max="95" step="1" value="20">
+            </label>
+            <label>Ставка ипотеки, %
+              <input id="mortgageRatePct" type="number" min="0" max="40" step="0.1" value="17">
+            </label>
+            <label>Срок, лет
+              <input id="mortgageYears" type="number" min="1" max="40" step="1" value="25">
+            </label>
+            <label>Маткапитал / субсидия, ₽
+              <input id="subsidy" type="number" min="0" step="1000" value="0">
+            </label>
+            <label>Сопутствующие расходы, % от цены
+              <input id="closingPct" type="number" min="0" max="10" step="0.1" value="1">
+            </label>
+            <label>Комиссия агента, %
+              <input id="agentFeePct" type="number" min="0" max="20" step="0.1" value="2">
+            </label>
+          </div>
+          <p class="hint">Аннуитетный платёж. Сопутствующие расходы — ориентир: госпошлина, нотариус при долевой собственности, страхование, оценка и прочее зависят от сделки.</p>
+        </fieldset>
+
+        <div class="actions">
+          <button type="button" id="printBtn" class="btn primary">Печать презентации</button>
+          <button type="button" id="copyBtn" class="btn">Копировать текст</button>
+        </div>
+        <p id="formStatus" class="form-status" role="status"></p>
+      </form>
+
+      <aside class="results no-print">
+        <div class="card finance-card">
+          <h3>Финансы для клиента</h3>
+          <div class="fin-row big"><span>Цена за м²</span><strong id="pricePerM2">—</strong></div>
+          <div class="fin-row"><span>Ипотечный платёж / мес</span><strong id="monthlyPayment">—</strong></div>
+          <div class="fin-row"><span>Сумма кредита</span><strong id="loanAmount">—</strong></div>
+          <div class="fin-row"><span>Первоначальный взнос</span><strong id="downPaymentValue">—</strong></div>
+          <div class="fin-row"><span>Наличными с учётом субсидии</span><strong id="cashNeeded">—</strong></div>
+          <div class="fin-row"><span>Сопутствующие расходы</span><strong id="closingCosts">—</strong></div>
+          <div class="fin-row"><span>Доход для одобрения*</span><strong id="incomeNeeded">—</strong></div>
+          <p class="hint">* Ориентир при долговой нагрузке до 40%. Точное решение — в банке.</p>
+        </div>
+        <div class="card">
+          <h3>Для продавца</h3>
+          <div class="fin-row"><span>Комиссия агента</span><strong id="agentFeeValue">—</strong></div>
+          <div class="fin-row"><span>На руки при продаже без долгов</span><strong id="sellerNet">—</strong></div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="card presentation-section">
+      <div class="doc-head no-print">
+        <h2>Презентация объекта</h2>
+        <p class="hint">Так клиент увидит карточку после печати / сохранения в PDF.</p>
+      </div>
+      <div id="presentation" class="presentation"></div>
+    </section>
+
+    <p class="disclaimer no-print">Расчёт ипотеки индикативный и не является публичной офертой банка. Проверяй ставку, требования к первоначальному взносу и дополнительные расходы в конкретной кредитной программе.</p>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

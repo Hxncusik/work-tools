@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>АктОмат — счёт, акт и договор для самозанятых за минуту</title>
+  <meta name="description" content="Генератор счёта, акта выполненных работ и договора услуг для самозанятых, ИП и фрилансеров. Налог, предоплата и сумма прописью считаются автоматически.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="wrap topbar-inner">
+      <a class="logo" href="../">← Все инструменты</a>
+      <span class="badge">АктОмат · MVP</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero no-print">
+      <p class="eyebrow">Для самозанятых, ИП и фрилансеров</p>
+      <h1>Документы клиенту — без Word и рутины</h1>
+      <p>Заполни один раз данные сторон и услуги: получишь счёт, акт или краткий договор с суммой прописью, предоплатой и налогом. Распечатай или отправь PDF из браузера.</p>
+    </section>
+
+    <section class="layout">
+      <form class="card form-card no-print" id="docForm" novalidate>
+        <h2>Данные сторон</h2>
+        <div class="grid-2">
+          <label>Исполнитель (ФИО или название)
+            <input id="executorName" type="text" value="Иванов Иван Иванович">
+          </label>
+          <label>Статус исполнителя
+            <select id="executorType">
+              <option value="self" selected>Самозанятый</option>
+              <option value="ip">ИП (УСН «Доходы»)</option>
+              <option value="manual">Организация / иное</option>
+            </select>
+          </label>
+          <label>ИНН исполнителя
+            <input id="executorInn" type="text" inputmode="numeric" placeholder="Необязательно">
+          </label>
+          <label>Банк / реквизиты счёта
+            <input id="executorBank" type="text" placeholder="Например: Т-Банк, счёт …1234">
+          </label>
+          <label>Клиент (название или ФИО)
+            <input id="clientName" type="text" value="ООО «Заказчик»">
+          </label>
+          <label>Тип клиента
+            <select id="clientType">
+              <option value="company" selected>Юридическое лицо / ИП</option>
+              <option value="person">Физическое лицо</option>
+            </select>
+          </label>
+          <label>ИНН клиента
+            <input id="clientInn" type="text" inputmode="numeric" placeholder="Необязательно">
+          </label>
+          <label>Подписант от клиента
+            <input id="clientSigner" type="text" placeholder="ФИО, должность">
+          </label>
+        </div>
+
+        <fieldset>
+          <legend>Документ и услуга</legend>
+          <label>Тип документа
+            <select id="docType">
+              <option value="invoice" selected>Счёт на оплату</option>
+              <option value="act">Акт выполненных работ / услуг</option>
+              <option value="contract">Договор оказания услуг (краткий)</option>
+            </select>
+          </label>
+          <div class="grid-3">
+            <label>Номер документа
+              <input id="docNumber" type="text" value="01">
+            </label>
+            <label>Дата
+              <input id="docDate" type="date">
+            </label>
+            <label>Ставка налога, %
+              <input id="taxRatePct" type="number" min="0" max="40" step="0.1" value="6">
+            </label>
+            <label>Количество
+              <input id="qty" type="number" min="0" step="0.01" value="1">
+            </label>
+            <label>Цена за единицу, ₽
+              <input id="unitPrice" type="number" min="0" step="0.01" value="15000">
+            </label>
+            <label>Скидка, %
+              <input id="discountPct" type="number" min="0" max="90" step="0.1" value="0">
+            </label>
+            <label>Предоплата, %
+              <input id="prepayPct" type="number" min="0" max="100" step="1" value="0">
+            </label>
+            <label>Комиссия банка, %
+              <input id="bankFeePct" type="number" min="0" max="10" step="0.1" value="0">
+            </label>
+          </div>
+          <label style="margin-top:12px">Наименование услуги / работ
+            <textarea id="serviceName" rows="3">Разработка макета лендинга и базовой аналитики</textarea>
+          </label>
+          <label style="margin-top:12px">Особые условия (для договора)
+            <textarea id="specialConditions" rows="2" placeholder="Срок, этапы, порядок приёмки — необязательно"></textarea>
+          </label>
+        </fieldset>
+
+        <div class="actions">
+          <button type="button" id="printBtn" class="btn primary">Печать / PDF</button>
+          <button type="button" id="copyBtn" class="btn">Копировать текст</button>
+          <button type="button" id="resetBtn" class="btn ghost">Сбросить</button>
+        </div>
+        <p id="formStatus" class="form-status" role="status"></p>
+      </form>
+
+      <aside class="side no-print">
+        <div class="card summary-card">
+          <h3>Финансы по документу</h3>
+          <div class="sum-row big"><span>Сумма документа</span><strong id="sumTotal">—</strong></div>
+          <div class="sum-row"><span>Предоплата</span><strong id="sumPrepay">—</strong></div>
+          <div class="sum-row"><span>Остаток к оплате</span><strong id="sumRemain">—</strong></div>
+          <div class="sum-row"><span>Налог (ориент.)</span><strong id="sumTax">—</strong></div>
+          <div class="sum-row"><span>Комиссия банка</span><strong id="sumBankFee">—</strong></div>
+          <div class="sum-row net"><span>Чистыми на руки*</span><strong id="sumNet">—</strong></div>
+          <p class="hint">* Сумма документа минус ориентировочный налог и комиссия банка. Для ИП дополнительно учитывай страховые взносы.</p>
+        </div>
+
+        <div class="card">
+          <h3>Предпросмотр документа</h3>
+          <div id="docPreview" class="doc-preview"></div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="card doc-section">
+      <div class="doc-head no-print">
+        <h2>Полная версия для печати</h2>
+        <p class="hint">Нажми «Печать / PDF» — в файл попадёт только документ ниже.</p>
+      </div>
+      <div id="docPrint" class="doc-page"></div>
+    </section>
+
+    <p class="disclaimer no-print">Шаблоны упрощённые и не заменяют юридическую консультацию. Для сложных сделок, НДС, агентских схем и госконтрактов нужен профильный юрист.</p>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
