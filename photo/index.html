@@ -12,6 +12,7 @@
   <meta property="og:title" content="ФотоСмета — стоимость съёмки для фотографа">
   <meta property="og:description" content="Часы, кадры, видео, локации, срочность и предоплата: смета и коммерческое предложение за минуту.">
   <meta property="og:image" content="https://hxncusik.github.io/work-tools/icon.svg">
+  <link rel="canonical" href="https://hxncusik.github.io/work-tools/photo/">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -116,6 +117,9 @@
             <label>Предоплата для брони даты, %
               <input id="prepayPct" type="number" min="0" max="100" step="1" value="30">
             </label>
+            <label>Доля в день съёмки, %
+              <input id="shootDayPct" type="number" min="0" max="95" step="1" value="50">
+            </label>
           </div>
           <div class="checks">
             <label class="check"><input id="albumIncluded" type="checkbox"> Фотокнига</label>
@@ -128,10 +132,12 @@
         </fieldset>
 
         <div class="actions">
+          <button type="button" id="shareBtn" class="btn">Копировать ссылку на смету</button>
           <button type="button" id="copyBtn" class="btn primary">Копировать коммерческое предложение</button>
           <button type="button" id="printBtn" class="btn">Печать сметы</button>
         </div>
         <p id="formStatus" class="form-status" role="status"></p>
+        <p class="hint">Не хватает услуги в смете или нужна другая разбивка оплаты? <a href="https://github.com/Hxncusik/work-tools/issues/new?template=tool-feedback.yml" target="_blank" rel="noopener">Сообщить разработчику →</a></p>
       </form>
 
       <aside class="results">
@@ -151,12 +157,18 @@
           <h3>Разбор сметы</h3>
           <table class="lines"><tbody id="linesBody"></tbody></table>
         </div>
+
+        <div class="card">
+          <h3>Этапы оплаты</h3>
+          <table class="lines"><tbody id="stagesBody"></tbody></table>
+        </div>
       </aside>
     </section>
 
     <p class="disclaimer no-print">Условия бронирования даты, предоплаты и сроков готовности фиксируй в договоре или переписке до начала работы. Цены — ориентиры, правь под свой рынок.</p>
   </main>
 
+  <script src="../config.js"></script>
   <script src="../analytics.js"></script>
   <script src="app.js"></script>
 </body>

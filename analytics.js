@@ -6,6 +6,32 @@
 (function () {
   var KEY = 'work-tools-completed-v1';
 
+  function getMetricaId() {
+    var cfg = window.WORK_TOOLS_CONFIG || {};
+    var id = parseInt(cfg.yandexMetricaId, 10);
+    return id > 0 ? id : 0;
+  }
+
+  /* Подключает Яндекс.Метрику, только если в config.js указан номер счётчика. */
+  (function initMetrica() {
+    var id = getMetricaId();
+    if (!id) return;
+    window.ym = window.ym || function () {
+      (window.ym.a = window.ym.a || []).push(arguments);
+    };
+    window.ym.l = Date.now();
+    var script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://mc.yandex.ru/metrika/tag.js?id=' + id;
+    document.head.appendChild(script);
+    window.ym(id, 'init', {
+      clickmap: true,
+      trackLinks: true,
+      accurateTrackBounce: true,
+      webvisor: false
+    });
+  })();
+
   function loadCounters() {
     try {
       var parsed = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -21,6 +47,11 @@
     }
     window.dataLayer = window.dataLayer || [];
     window.dataLayer.push(payload);
+
+    var metricaId = getMetricaId();
+    if (metricaId && window.ym) {
+      try { window.ym(metricaId, 'reachGoal', name); } catch (e) { /* ignore */ }
+    }
 
     var counters = loadCounters();
     counters.events = counters.events || {};
@@ -48,4 +79,52 @@
       buttonId: btn.id || ''
     });
   });
+
+  /* Поделиться расчётом ссылкой: состояние формы кодируется в hash страницы (#s=…).
+     Получатель открывает ссылку и видит тот же расчёт. Данные на сервер не отправляются. */
+  function encodeState(obj) {
+    try {
+      var bytes = new TextEncoder().encode(JSON.stringify(obj || {}));
+      var bin = '';
+      bytes.forEach(function (b) { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    } catch (e) { return ''; }
+  }
+
+  function decodeState(str) {
+    try {
+      var b64 = String(str || '').replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      var bin = atob(b64);
+      var bytes = Uint8Array.from(bin, function (c) { return c.charCodeAt(0); });
+      return JSON.parse(new TextDecoder().decode(bytes));
+    } catch (e) { return null; }
+  }
+
+  function stateFromHash() {
+    var match = /[#&]s=([^&]+)/.exec(window.location.hash || '');
+    return match ? decodeState(match[1]) : null;
+  }
+
+  function setHashState(obj) {
+    var encoded = encodeState(obj);
+    if (encoded) window.history.replaceState(null, '', '#s=' + encoded);
+    return encoded;
+  }
+
+  function copyShareLink(obj) {
+    setHashState(obj);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(window.location.href);
+    }
+    return Promise.resolve();
+  }
+
+  window.workToolsShare = {
+    encodeState: encodeState,
+    decodeState: decodeState,
+    stateFromHash: stateFromHash,
+    setHashState: setHashState,
+    copyShareLink: copyShareLink
+  };
 })();

@@ -12,6 +12,23 @@
   <meta property="og:title" content="РабочиеИнструменты — бесплатные калькуляторы для профессий">
   <meta property="og:description" content="Прибыль селлера, смета ремонта, документы самозанятого, уборка, ипотека, абонемент репетитора и смета фотографа — бесплатно и без регистрации.">
   <meta property="og:image" content="https://hxncusik.github.io/work-tools/icon.svg">
+  <link rel="canonical" href="https://hxncusik.github.io/work-tools/">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "name": "РабочиеИнструменты",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "MPProfit — юнит-экономика маркетплейсов", "url": "https://hxncusik.github.io/work-tools/mpprofit/"},
+      {"@type": "ListItem", "position": 2, "name": "РемонтСмета — смета ремонта", "url": "https://hxncusik.github.io/work-tools/remont/"},
+      {"@type": "ListItem", "position": 3, "name": "АктОмат — счёт и акт для самозанятых", "url": "https://hxncusik.github.io/work-tools/docs/"},
+      {"@type": "ListItem", "position": 4, "name": "ЧистыйРасчёт — стоимость уборки", "url": "https://hxncusik.github.io/work-tools/cleaning/"},
+      {"@type": "ListItem", "position": 5, "name": "ОбъектГотов — презентация квартиры и ипотека", "url": "https://hxncusik.github.io/work-tools/realtor/"},
+      {"@type": "ListItem", "position": 6, "name": "УрокАбонемент — расписание репетитора", "url": "https://hxncusik.github.io/work-tools/tutor/"},
+      {"@type": "ListItem", "position": 7, "name": "ФотоСмета — смета фотографа", "url": "https://hxncusik.github.io/work-tools/photo/"}
+    ]
+  }
+  </script>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -23,7 +40,7 @@
         <a href="#monetization">Монетизация</a>
         <a href="#roadmap">Развитие</a>
       </nav>
-      <span class="badge">7 инструментов · v1.1</span>
+      <span class="badge">7 инструментов · v1.2</span>
     </div>
   </header>
 
@@ -158,7 +175,7 @@
       <h2>Что дальше по развитию</h2>
       <ol class="roadmap">
         <li><strong>Публикация:</strong> GitHub Pages для каталога и, при желании, отдельный Cloudflare-проект под каждый инструмент.</li>
-        <li><strong>Аналитика:</strong> локальные события завершённых действий уже пишутся в <code>dataLayer</code> и счётчик браузера; следующий шаг — подключить внешний счётчик, чтобы видеть интересы аудитории целиком.</li>
+        <li><strong>Аналитика:</strong> события завершённых действий пишутся в <code>dataLayer</code>, локальный счётчик браузера и — после одной правки в <code>config.js</code> — в Яндекс.Метрику как цели (<code>reachGoal</code>).</li>
         <li><strong>SEO-страницы:</strong> под каждый инструмент — страница под запросы вида «калькулятор юнит-экономики WB», «смета ремонта калькулятор» и т.п.</li>
         <li><strong>Обратная связь:</strong> короткая форма «чего не хватило» прямо в инструменте.</li>
         <li><strong>Pro-версии:</strong> только после того, как бесплатное ядро доказало спрос.</li>
@@ -167,10 +184,11 @@
   </main>
 
   <footer class="wrap footer">
-    <p>РабочиеИнструменты v1.1 — подборка статических инструментов. Все расчёты выполняются в браузере, данные не отправляются на сервер.</p>
+    <p>РабочиеИнструменты v1.2 — подборка статических инструментов. Все расчёты выполняются в браузере, данные не отправляются на сервер.</p>
     <p><span id="completedCounter" class="local-counter" hidden></span></p>
     <p><a href="https://github.com/Hxncusik/work-tools">Исходный код на GitHub</a> · <a href="https://github.com/Hxncusik/work-tools/issues/new">Сообщить об ошибке или предложить тариф / сценарий</a></p>
   </footer>
+  <script src="config.js"></script>
   <script src="analytics.js"></script>
   <script>
     (function () {

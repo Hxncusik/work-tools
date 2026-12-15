@@ -142,11 +142,28 @@ function buildChecklist(inp) {
   return items;
 }
 
+function buildClientReport(result, checkedLabels) {
+  var checked = checkedLabels || [];
+  var tasks = result.checklist.filter(function (it) { return !it.zone; });
+  var done = tasks.filter(function (it) { return checked.indexOf(it.label) !== -1; });
+  var pending = tasks.filter(function (it) { return checked.indexOf(it.label) === -1; });
+  var lines = ['ОТЧЁТ ПО УБОРКЕ', 'Выполнено пунктов чек-листа: ' + done.length + ' из ' + tasks.length, ''];
+  done.forEach(function (it) { lines.push('✓ ' + it.label); });
+  if (pending.length) {
+    lines.push('', 'Пока не отмечено выполненным:');
+    pending.forEach(function (it) { lines.push('• ' + it.label); });
+    lines.push('', 'Если по какому-то пункту есть замечание — напишите, разберём в рамках заказа.');
+  } else if (tasks.length) {
+    lines.push('', 'Все пункты отмечены выполненными. Хорошего дня!');
+  }
+  return lines.join('\n');
+}
+
 var moneyFmt = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 });
 function fmtMoney(v) { return isFinite(v) ? moneyFmt.format(v) : '—'; }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { calculate: calculate, buildChecklist: buildChecklist, CLEAN_TYPES: CLEAN_TYPES };
+  module.exports = { calculate: calculate, buildChecklist: buildChecklist, buildClientReport: buildClientReport, CLEAN_TYPES: CLEAN_TYPES };
 }
 
 /* ---------- DOM ---------- */
@@ -268,6 +285,17 @@ if (typeof document !== 'undefined') {
   }
 
   function init() {
+    if (window.workToolsShare) {
+      var sharedState = window.workToolsShare.stateFromHash();
+      if (sharedState) {
+        Object.keys(sharedState).forEach(function (k) {
+          if (!els[k]) return;
+          if (els[k].type === 'checkbox') els[k].checked = !!sharedState[k];
+          else els[k].value = sharedState[k];
+        });
+      }
+    }
+
     FIELD_IDS.forEach(function (id) {
       if (els[id]) {
         els[id].addEventListener('input', recalc);
@@ -287,11 +315,27 @@ if (typeof document !== 'undefined') {
       recalc();
     });
 
+    document.getElementById('shareBtn').addEventListener('click', function () {
+      recalc();
+      if (!window.workToolsShare) return;
+      window.workToolsShare.copyShareLink(lastInput).then(function () {
+        setStatus('Ссылка на этот расчёт скопирована — отправь её клиенту.');
+      }, function () { setStatus('Не удалось скопировать ссылку автоматически.'); });
+    });
+
     document.getElementById('copyBtn').addEventListener('click', function () {
       recalc();
       if (navigator.clipboard) {
         navigator.clipboard.writeText(summaryText()).then(function () {
           setStatus('Расчёт и чек-лист скопированы.');
+        }, function () { setStatus('Не удалось скопировать автоматически.'); });
+      }
+    });
+    document.getElementById('reportBtn').addEventListener('click', function () {
+      recalc();
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(buildClientReport(lastResult, checkedTasks)).then(function () {
+          setStatus('Отчёт клиенту скопирован.');
         }, function () { setStatus('Не удалось скопировать автоматически.'); });
       }
     });

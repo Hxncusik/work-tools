@@ -81,16 +81,22 @@ r = clean.calculate({
 approx(r.total, 13040, 0.05, 'cleaning total');
 assert.strictEqual(r.team, 2);
 console.log('OK cleaning team', r.team, 'checklist items', r.checklist.length);
+const taskLabels = r.checklist.filter(i => !i.zone).map(i => i.label).slice(0, 2);
+const report = clean.buildClientReport(r, taskLabels);
+assert.ok(report.includes('Выполнено пунктов чек-листа: 2 из'));
+assert.ok(report.includes('✓ ' + taskLabels[0]));
+console.log('OK cleaning client report');
 
 // ОбъектГотов v1.1: ипотека, переплата, долг, документы сделки
 approx(real.monthlyPayment(1000000, 12, 1), 88848.79, 1.0, 'realtor annuity 1y');
 r = real.calculate({
   price: 12500000, totalArea: 58.4, downPaymentPct: 20, mortgageRatePct: 17,
-  mortgageYears: 25, subsidy: 0, closingPct: 1, agentFeePct: 2
+  mortgageYears: 25, subsidy: 0, closingPct: 1, agentFeePct: 2, monthlyIncome: 400000
 });
 approx(r.pricePerM2, 214041.10, 0.05, 'realtor price per m2');
 approx(r.downPayment, 2500000, 0.01, 'realtor down payment');
 approx(r.overpayment, 33133898, 5, 'realtor overpayment');
+approx(r.incomePaymentSharePct, 35.94, 0.05, 'realtor income share pct');
 if (!(r.balanceAfter5Years > 9000000 && r.balanceAfter5Years < r.loanPrincipal)) throw new Error('balance5 range: ' + r.balanceAfter5Years);
 if (!(r.balanceAfter10Years < r.balanceAfter5Years)) throw new Error('balance10 should be lower');
 console.log('OK realtor balances', r.balanceAfter5Years, r.balanceAfter10Years);
@@ -102,6 +108,9 @@ console.log('OK realtor deal checklist');
 const schedule = tutor.generateSchedule('2026-12-14', [1, 3, 5], 6, 1);
 assert.deepStrictEqual(schedule.map(s => s.date), ['2026-12-16', '2026-12-18', '2026-12-21', '2026-12-23', '2026-12-25', '2026-12-28']);
 console.log('OK tutor schedule', schedule.map(s => s.date).join(', '));
+assert.strictEqual(tutor.findNextLesson(schedule, '2026-12-20').date, '2026-12-21');
+assert.strictEqual(tutor.findNextLesson(schedule, '2026-12-29'), null);
+console.log('OK tutor next lesson');
 r = tutor.calculate({
   lessonPrice: 3000, lessonsCount: 8, discountPct: 10, startDate: '2026-12-14',
   weekdays: [1, 3, 5], holidaysCount: 1, format: 'online', travelPerLesson: 0
@@ -118,10 +127,12 @@ r = photo.calculate({
   extraPhotos: 0, extraPhotoPrice: 300, videoMinutes: 0, videoPricePerMin: 1500,
   extraLocations: 1, locationPrice: 3000, travelKm: 0, includedKm: 20, pricePerKm: 40,
   albumIncluded: false, albumPrice: 12000, droneIncluded: false, dronePrice: 8000,
-  rushLevel: 'none', discountPct: 0, prepayPct: 30
+  rushLevel: 'none', discountPct: 0, prepayPct: 30, shootDayPct: 50
 });
 approx(r.total, 43000, 0.01, 'photo total');
 approx(r.prepay, 12900, 0.01, 'photo prepay 30%');
 approx(r.perHour, 5375, 0.01, 'photo per hour');
+assert.deepStrictEqual(r.paymentStages.map(s => s.amount), [12900, 21500, 8600]);
+console.log('OK photo payment stages');
 
 console.log('\nALL CHECKS PASSED');

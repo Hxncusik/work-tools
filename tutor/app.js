@@ -92,6 +92,14 @@ function calculate(inp) {
   };
 }
 
+function findNextLesson(schedule, referenceISO) {
+  if (!referenceISO) return null;
+  for (var i = 0; i < schedule.length; i++) {
+    if (schedule[i].date >= referenceISO) return schedule[i];
+  }
+  return null;
+}
+
 function splitLines(text) {
   return String(text || '').split(/\r?\n/).map(function (s) { return s.trim(); });
 }
@@ -105,7 +113,7 @@ function fmtDateRu(iso) {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { calculate: calculate, generateSchedule: generateSchedule, splitLines: splitLines };
+  module.exports = { calculate: calculate, generateSchedule: generateSchedule, splitLines: splitLines, findNextLesson: findNextLesson };
 }
 
 /* ---------- DOM ---------- */
@@ -149,10 +157,14 @@ if (typeof document !== 'undefined') {
     if (!lastResult.schedule.length) {
       body.innerHTML = '<tr><td colspan="4">Выбери хотя бы один день недели и дату начала.</td></tr>';
     } else {
+      var nextLesson = findNextLesson(lastResult.schedule, todayISO());
       lastResult.schedule.forEach(function (s) {
         var topic = topics[s.index - 1] || '—';
         var tr = document.createElement('tr');
-        tr.innerHTML = '<td>' + s.index + '</td><td>' + fmtDateRu(s.date) + ' (' + s.weekdayLabel + ')</td>' +
+        var isNext = nextLesson && s.date === nextLesson.date;
+        if (isNext) tr.className = 'next-lesson';
+        tr.innerHTML = '<td>' + s.index + '</td><td>' + fmtDateRu(s.date) + ' (' + s.weekdayLabel + ')' +
+          (isNext ? ' · ближайший' : '') + '</td>' +
           '<td></td><td class="money">' + fmtMoney(s.cumulative) + '</td>';
         tr.children[2].textContent = topic;
         body.appendChild(tr);
@@ -203,6 +215,20 @@ if (typeof document !== 'undefined') {
 
   function init() {
     if (!els.startDate.value) els.startDate.value = todayISO();
+    if (window.workToolsShare) {
+      var sharedState = window.workToolsShare.stateFromHash();
+      if (sharedState) {
+        Object.keys(sharedState).forEach(function (k) {
+          if (k === 'weekdays') return;
+          if (els[k]) els[k].value = sharedState[k];
+        });
+        if (Array.isArray(sharedState.weekdays)) {
+          weekdayBoxes.forEach(function (b) {
+            b.checked = sharedState.weekdays.indexOf(Number(b.value)) !== -1;
+          });
+        }
+      }
+    }
     FIELD_IDS.forEach(function (id) {
       if (els[id]) {
         els[id].addEventListener('input', recalc);
@@ -210,6 +236,14 @@ if (typeof document !== 'undefined') {
       }
     });
     weekdayBoxes.forEach(function (b) { b.addEventListener('change', recalc); });
+
+    document.getElementById('shareBtn').addEventListener('click', function () {
+      recalc();
+      if (!window.workToolsShare) return;
+      window.workToolsShare.copyShareLink(lastInput).then(function () {
+        setStatus('Ссылка на это расписание скопирована — отправь её ученику или родителю.');
+      }, function () { setStatus('Не удалось скопировать ссылку автоматически.'); });
+    });
 
     document.getElementById('copyBtn').addEventListener('click', function () {
       recalc();

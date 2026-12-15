@@ -12,6 +12,7 @@
   <meta property="og:title" content="РемонтСмета — смета ремонта комнаты">
   <meta property="og:description" content="Площади, работы, материалы, график платежей и расход краски, плитки и ламината за две минуты.">
   <meta property="og:image" content="https://hxncusik.github.io/work-tools/icon.svg">
+  <link rel="canonical" href="https://hxncusik.github.io/work-tools/remont/">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -117,9 +118,11 @@
 
         <div class="actions">
           <button type="button" id="printBtn" class="btn primary">Распечатать смету</button>
+          <button type="button" id="shareBtn" class="btn">Копировать ссылку на смету</button>
           <button type="button" id="copyBtn" class="btn">Копировать смету</button>
         </div>
         <p id="formStatus" class="form-status" role="status"></p>
+        <p class="hint">Нашли ошибку в ставках вашего города или не хватает вида работ? <a href="https://github.com/Hxncusik/work-tools/issues/new?template=tool-feedback.yml" target="_blank" rel="noopener">Сообщить разработчику →</a></p>
       </form>
 
       <aside class="results">
@@ -170,6 +173,7 @@
     <p class="disclaimer no-print">Цены по умолчанию — стартовые ориентиры. Всегда правь ставки под свой город и уровень отделки, а смету фиксируй с заказчиком письменно до начала работ.</p>
   </main>
 
+  <script src="../config.js"></script>
   <script src="../analytics.js"></script>
   <script src="app.js"></script>
 </body>

@@ -12,6 +12,7 @@
   <meta property="og:title" content="ОбъектГотов — презентация квартиры с ипотекой">
   <meta property="og:description" content="Цена за м², платёж, переплата, долг через 5 и 10 лет, бюджет покупки и документы для сделки.">
   <meta property="og:image" content="https://hxncusik.github.io/work-tools/icon.svg">
+  <link rel="canonical" href="https://hxncusik.github.io/work-tools/realtor/">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -97,15 +98,20 @@
             <label>Комиссия агента, %
               <input id="agentFeePct" type="number" min="0" max="20" step="0.1" value="2">
             </label>
+            <label>Доход семьи в месяц, ₽ (необязательно)
+              <input id="monthlyIncome" type="number" min="0" step="1000" value="0">
+            </label>
           </div>
           <p class="hint">Аннуитетный платёж. Сопутствующие расходы — ориентир: госпошлина, нотариус при долевой собственности, страхование, оценка и прочее зависят от сделки.</p>
         </fieldset>
 
         <div class="actions">
           <button type="button" id="printBtn" class="btn primary">Печать презентации</button>
+          <button type="button" id="shareBtn" class="btn">Копировать ссылку на презентацию</button>
           <button type="button" id="copyBtn" class="btn">Копировать текст</button>
         </div>
         <p id="formStatus" class="form-status" role="status"></p>
+        <p class="hint">Не хватает поля в презентации или параметра ипотеки? <a href="https://github.com/Hxncusik/work-tools/issues/new?template=tool-feedback.yml" target="_blank" rel="noopener">Сообщить разработчику →</a></p>
       </form>
 
       <aside class="results no-print">
@@ -121,6 +127,7 @@
           <div class="fin-row"><span>Переплата по ипотеке за весь срок</span><strong id="overpaymentValue">—</strong></div>
           <div class="fin-row"><span>Долг через 5 лет</span><strong id="balance5Value">—</strong></div>
           <div class="fin-row"><span>Долг через 10 лет</span><strong id="balance10Value">—</strong></div>
+          <p id="incomeVerdict" class="hint">Укажи доход семьи слева — оценим долговую нагрузку.</p>
           <p class="hint">* Ориентир при долговой нагрузке до 40%. Точное решение — в банке.</p>
         </div>
         <div class="card">
@@ -142,6 +149,7 @@
     <p class="disclaimer no-print">Расчёт ипотеки индикативный и не является публичной офертой банка. Проверяй ставку, требования к первоначальному взносу и дополнительные расходы в конкретной кредитной программе.</p>
   </main>
 
+  <script src="../config.js"></script>
   <script src="../analytics.js"></script>
   <script src="app.js"></script>
 </body>

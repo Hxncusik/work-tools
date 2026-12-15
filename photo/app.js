@@ -48,7 +48,16 @@ function calculate(inp) {
   if (discountAmount > 0) lines.push({ label: 'Скидка', amount: -discountAmount });
 
   var total = round2(afterRush - discountAmount);
-  var prepay = round2(total * num(inp.prepayPct) / 100);
+  var prepayPct = Math.min(100, num(inp.prepayPct));
+  var prepay = round2(total * prepayPct / 100);
+  var shootDayPct = Math.min(num(inp.shootDayPct), Math.max(0, 100 - prepayPct));
+  var deliveryPct = Math.max(0, 100 - prepayPct - shootDayPct);
+  var shootDayAmount = round2(total * shootDayPct / 100);
+  var paymentStages = [
+    { label: 'Предоплата за бронь даты (' + prepayPct + '%)', amount: prepay },
+    { label: 'В день съёмки (' + shootDayPct + '%)', amount: shootDayAmount },
+    { label: 'При передаче готового материала (' + deliveryPct + '%)', amount: round2(total - prepay - shootDayAmount) }
+  ].filter(function (s) { return s.amount > 0 || total === 0; });
 
   return {
     lines: lines,
@@ -59,7 +68,7 @@ function calculate(inp) {
     prepay: prepay,
     remain: round2(total - prepay),
     perHour: num(inp.hours) > 0 ? round2(total / num(inp.hours)) : 0,
-    billableKm: billableKm
+    billableKm: billableKm, paymentStages: paymentStages
   };
 }
 
@@ -76,7 +85,7 @@ if (typeof document !== 'undefined') {
     'eventName', 'eventDate', 'shootType', 'hours', 'hourRate', 'deliveryDays',
     'includedPhotos', 'extraPhotos', 'extraPhotoPrice', 'videoMinutes', 'videoPricePerMin',
     'extraLocations', 'locationPrice', 'secondShooterHours', 'secondShooterRate',
-    'travelKm', 'includedKm', 'pricePerKm', 'rushLevel', 'discountPct', 'prepayPct',
+    'travelKm', 'includedKm', 'pricePerKm', 'rushLevel', 'discountPct', 'prepayPct', 'shootDayPct',
     'albumIncluded', 'droneIncluded', 'albumPrice', 'dronePrice'
   ];
   var els = {};
@@ -121,6 +130,15 @@ if (typeof document !== 'undefined') {
       tr.children[0].textContent = l.label;
       body.appendChild(tr);
     });
+    var stagesBody = document.getElementById('stagesBody');
+    stagesBody.innerHTML = '';
+    lastResult.paymentStages.forEach(function (s) {
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td></td><td>' + fmtMoney(s.amount) + '</td>';
+      tr.children[0].textContent = s.label;
+      stagesBody.appendChild(tr);
+    });
+
     var totalTr = document.createElement('tr');
     totalTr.className = 'total-row';
     totalTr.innerHTML = '<td><strong>Итого</strong></td><td><strong>' + fmtMoney(lastResult.total) + '</strong></td>';
@@ -145,10 +163,24 @@ if (typeof document !== 'undefined') {
     lines.push('Итого: ' + fmtMoney(r.total));
     lines.push('Предоплата для брони даты (' + (inp.prepayPct || 0) + '%): ' + fmtMoney(r.prepay));
     lines.push('Остаток в день съёмки: ' + fmtMoney(r.remain));
+    lines.push('');
+    lines.push('ЭТАПЫ ОПЛАТЫ');
+    r.paymentStages.forEach(function (s) { lines.push('• ' + s.label + ' — ' + fmtMoney(s.amount)); });
     return lines.join('\n');
   }
 
   function init() {
+    if (window.workToolsShare) {
+      var sharedState = window.workToolsShare.stateFromHash();
+      if (sharedState) {
+        Object.keys(sharedState).forEach(function (k) {
+          if (!els[k]) return;
+          if (els[k].type === 'checkbox') els[k].checked = !!sharedState[k];
+          else els[k].value = sharedState[k];
+        });
+      }
+    }
+
     FIELD_IDS.forEach(function (id) {
       if (els[id]) {
         els[id].addEventListener('input', recalc);
@@ -160,6 +192,14 @@ if (typeof document !== 'undefined') {
       var st = SHOOT_TYPES[els.shootType.value];
       if (st) els.hourRate.value = st.hourRate;
       recalc();
+    });
+
+    document.getElementById('shareBtn').addEventListener('click', function () {
+      recalc();
+      if (!window.workToolsShare) return;
+      window.workToolsShare.copyShareLink(lastInput).then(function () {
+        setStatus('Ссылка на эту смету скопирована — отправь её клиенту.');
+      }, function () { setStatus('Не удалось скопировать ссылку автоматически.'); });
     });
 
     document.getElementById('copyBtn').addEventListener('click', function () {

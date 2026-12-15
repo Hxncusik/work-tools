@@ -258,6 +258,17 @@ if (typeof document !== 'undefined') {
       }
     } catch (e) { /* ignore */ }
 
+    if (window.workToolsShare) {
+      var sharedState = window.workToolsShare.stateFromHash();
+      if (sharedState) {
+        Object.keys(sharedState).forEach(function (k) {
+          if (!els[k]) return;
+          if (els[k].type === 'checkbox') els[k].checked = !!sharedState[k];
+          else els[k].value = sharedState[k];
+        });
+      }
+    }
+
     FIELD_IDS.forEach(function (id) {
       if (els[id]) els[id].addEventListener('input', function () { recalc(true); });
       if (els[id]) els[id].addEventListener('change', function () { recalc(true); });
@@ -279,6 +290,14 @@ if (typeof document !== 'undefined') {
     });
 
     document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
+    document.getElementById('shareBtn').addEventListener('click', function () {
+      recalc(false);
+      if (!window.workToolsShare) return;
+      window.workToolsShare.copyShareLink(lastInput).then(function () {
+        setStatus('Ссылка на эту смету скопирована — отправь её заказчику.');
+      }, function () { setStatus('Не удалось скопировать ссылку автоматически.'); });
+    });
+
     document.getElementById('copyBtn').addEventListener('click', function () {
       recalc();
       if (navigator.clipboard) {

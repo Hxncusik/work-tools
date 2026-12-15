@@ -12,6 +12,7 @@
   <meta property="og:title" content="УрокАбонемент — расписание для репетитора">
   <meta property="og:description" content="Даты занятий с учётом каникул, сумма пакета и оплаты по месяцам одним сообщением ученику.">
   <meta property="og:image" content="https://hxncusik.github.io/work-tools/icon.svg">
+  <link rel="canonical" href="https://hxncusik.github.io/work-tools/tutor/">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -86,10 +87,12 @@
         </label>
 
         <div class="actions">
+          <button type="button" id="shareBtn" class="btn">Копировать ссылку на план</button>
           <button type="button" id="copyBtn" class="btn primary">Копировать план ученику</button>
           <button type="button" id="printBtn" class="btn">Печать расписания</button>
         </div>
         <p id="formStatus" class="form-status" role="status"></p>
+        <p class="hint">Нужен другой формат абонемента или учёт переносов? <a href="https://github.com/Hxncusik/work-tools/issues/new?template=tool-feedback.yml" target="_blank" rel="noopener">Сообщить разработчику →</a></p>
       </form>
 
       <aside class="results">
@@ -125,6 +128,7 @@
     <p class="disclaimer no-print">Переносы и отмены уроков стороны фиксируют отдельно. Расписание строится автоматически по выбранным дням недели и числу пропускных дат.</p>
   </main>
 
+  <script src="../config.js"></script>
   <script src="../analytics.js"></script>
   <script src="app.js"></script>
 </body>

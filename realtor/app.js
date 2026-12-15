@@ -61,7 +61,9 @@ function calculate(inp) {
     balanceAfter5Years: round2(balanceAfterMonths(loanPrincipal, inp.mortgageRatePct, 60, payment)),
     balanceAfter10Years: round2(balanceAfterMonths(loanPrincipal, inp.mortgageRatePct, 120, payment)),
     agentFee: round2(agentFee),
-    sellerNet: round2(price - agentFee)
+    sellerNet: round2(price - agentFee),
+    monthlyIncome: round2(num(inp.monthlyIncome)),
+    incomePaymentSharePct: num(inp.monthlyIncome) > 0 ? round2(payment / num(inp.monthlyIncome) * 100) : null
   };
 }
 
@@ -81,7 +83,7 @@ if (typeof document !== 'undefined') {
   var FIELD_IDS = [
     'address', 'photoUrl', 'price', 'rooms', 'totalArea', 'livingArea',
     'kitchenArea', 'floor', 'builtYear', 'agentPhone', 'advantages', 'infra',
-    'downPaymentPct', 'mortgageRatePct', 'mortgageYears', 'subsidy', 'closingPct', 'agentFeePct'
+    'downPaymentPct', 'mortgageRatePct', 'mortgageYears', 'subsidy', 'closingPct', 'agentFeePct', 'monthlyIncome'
   ];
   var els = {};
   FIELD_IDS.forEach(function (id) { els[id] = document.getElementById(id); });
@@ -166,6 +168,17 @@ if (typeof document !== 'undefined') {
     document.getElementById('agentFeeValue').textContent = fmtMoney(lastResult.agentFee);
     document.getElementById('sellerNet').textContent = fmtMoney(lastResult.sellerNet);
 
+    var incomeEl = document.getElementById('incomeVerdict');
+    if (lastResult.incomePaymentSharePct === null) {
+      incomeEl.textContent = 'Укажи доход семьи слева — оценим долговую нагрузку.';
+    } else if (lastResult.incomePaymentSharePct <= 30) {
+      incomeEl.textContent = 'Нагрузка: ' + lastResult.incomePaymentSharePct + '% дохода — комфортный уровень для банка.';
+    } else if (lastResult.incomePaymentSharePct <= 40) {
+      incomeEl.textContent = 'Нагрузка: ' + lastResult.incomePaymentSharePct + '% дохода — на верхней границе комфортной зоны.';
+    } else {
+      incomeEl.textContent = 'Нагрузка: ' + lastResult.incomePaymentSharePct + '% дохода — высоковато, банк может попросить больший взнос или меньший кредит.';
+    }
+
     document.getElementById('presentation').innerHTML = presentationHtml(lastInput, lastResult);
   }
 
@@ -189,6 +202,17 @@ if (typeof document !== 'undefined') {
   }
 
   function init() {
+    if (window.workToolsShare) {
+      var sharedState = window.workToolsShare.stateFromHash();
+      if (sharedState) {
+        Object.keys(sharedState).forEach(function (k) {
+          if (!els[k]) return;
+          if (els[k].type === 'checkbox') els[k].checked = !!sharedState[k];
+          else els[k].value = sharedState[k];
+        });
+      }
+    }
+
     FIELD_IDS.forEach(function (id) {
       if (els[id]) {
         els[id].addEventListener('input', recalc);
@@ -196,6 +220,14 @@ if (typeof document !== 'undefined') {
       }
     });
     document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
+    document.getElementById('shareBtn').addEventListener('click', function () {
+      recalc();
+      if (!window.workToolsShare) return;
+      window.workToolsShare.copyShareLink(lastInput).then(function () {
+        setStatus('Ссылка на эту презентацию скопирована — отправь её клиенту.');
+      }, function () { setStatus('Не удалось скопировать ссылку автоматически.'); });
+    });
+
     document.getElementById('copyBtn').addEventListener('click', function () {
       recalc();
       if (navigator.clipboard) {

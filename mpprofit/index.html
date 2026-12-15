@@ -12,6 +12,7 @@
   <meta property="og:title" content="MPProfit — юнит-экономика маркетплейсов">
   <meta property="og:description" content="Прибыль товара, точка безубыточности, максимальный ДРР и прогноз прибыли в месяц для продавцов WB, Ozon и Маркета.">
   <meta property="og:image" content="https://hxncusik.github.io/work-tools/icon.svg">
+  <link rel="canonical" href="https://hxncusik.github.io/work-tools/mpprofit/">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -140,10 +141,12 @@
 
         <div class="actions">
           <button type="button" id="saveScenarioBtn" class="btn primary">Сохранить сценарий</button>
+          <button type="button" id="shareBtn" class="btn">Копировать ссылку на расчёт</button>
           <button type="button" id="copyBtn" class="btn">Копировать итог</button>
           <button type="button" id="resetBtn" class="btn ghost">Сбросить</button>
         </div>
         <p id="formStatus" class="form-status" role="status" aria-live="polite"></p>
+        <p class="hint">Заметили ошибку в комиссии вашей категории или не хватает расхода? <a href="https://github.com/Hxncusik/work-tools/issues/new?template=tool-feedback.yml" target="_blank" rel="noopener">Сообщить разработчику →</a></p>
       </form>
 
       <aside class="results" aria-live="polite">
@@ -230,6 +233,7 @@
     <p>MPProfit v1.1 — калькулятор юнит-экономики для селлеров. Следующий шаг развития: автообновление тарифов площадок, импорт товаров из WB/Ozon и командный доступ.</p>
   </footer>
 
+  <script src="../config.js"></script>
   <script src="../analytics.js"></script>
   <script src="app.js"></script>
 </body>

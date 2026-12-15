@@ -12,6 +12,7 @@
   <meta property="og:title" content="ЧистыйРасчёт — стоимость уборки с чек-листом">
   <meta property="og:description" content="Прозрачная цена уборки, периодичность со скидкой, длительность, бригада и интерактивный чек-лист.">
   <meta property="og:image" content="https://hxncusik.github.io/work-tools/icon.svg">
+  <link rel="canonical" href="https://hxncusik.github.io/work-tools/cleaning/">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -126,10 +127,12 @@
         </fieldset>
 
         <div class="actions">
+          <button type="button" id="shareBtn" class="btn">Копировать ссылку на расчёт</button>
           <button type="button" id="copyBtn" class="btn primary">Копировать расчёт и чек-лист</button>
           <button type="button" id="printBtn" class="btn">Печать</button>
         </div>
         <p id="formStatus" class="form-status" role="status"></p>
+        <p class="hint">Ставки вашего города отличаются или в чек-листе не хватает пункта? <a href="https://github.com/Hxncusik/work-tools/issues/new?template=tool-feedback.yml" target="_blank" rel="noopener">Сообщить разработчику →</a></p>
       </form>
 
       <aside class="results">
@@ -153,6 +156,7 @@
           <h3>Чек-лист клинера</h3>
           <p id="checklistProgress" class="progress-text">Отмечай пункты по мере выполнения.</p>
           <ul id="checklist" class="checklist"></ul>
+          <button type="button" id="reportBtn" class="btn report-btn">Копировать отчёт клиенту</button>
         </div>
       </aside>
     </section>
@@ -160,6 +164,7 @@
     <p class="disclaimer no-print">Ставки — стартовые ориентиры для крупного города. Клинингу важно фиксировать ставку и допуслуги в заказе, клиенту — сверяться с чек-листом при приёмке.</p>
   </main>
 
+  <script src="../config.js"></script>
   <script src="../analytics.js"></script>
   <script src="app.js"></script>
 </body>

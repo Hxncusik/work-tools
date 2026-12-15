@@ -1,0 +1,43 @@
+name: Обратная связь по инструменту
+description: Ошибка в тарифе или расчёте, неудобный сценарий или предложение функции
+title: "[Feedback] "
+body:
+  - type: dropdown
+    id: tool
+    attributes:
+      label: Инструмент
+      options:
+        - MPProfit (маркетплейсы)
+        - РемонтСмета
+        - АктОмат (документы)
+        - ЧистыйРасчёт (клининг)
+        - ОбъектГотов (недвижимость)
+        - УрокАбонемент (репетиторы)
+        - ФотоСмета (фотографы)
+        - Каталог в целом
+    validations:
+      required: true
+  - type: radios
+    id: kind
+    attributes:
+      label: Что случилось?
+      options:
+        - Ошибка в расчёте или тарифе
+        - Неудобно пользоваться
+        - Предложение функции
+        - Другое
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Подробности
+      description: Что вводил, что ожидал и что получилось? Для ошибки тарифа укажи категорию товара/работы и площадку.
+      placeholder: Например, в MPProfit для одежды комиссия WB по умолчанию 20%, а в моей категории 15%...
+    validations:
+      required: true
+  - type: textarea
+    id: contact
+    attributes:
+      label: Как с тобой связаться, если понадобятся уточнения? (необязательно)
+      description: Email или Telegram. Не публикуй здесь персональные документы и платёжные реквизиты.

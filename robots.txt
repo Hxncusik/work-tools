@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hxncusik.github.io/work-tools/sitemap.xml

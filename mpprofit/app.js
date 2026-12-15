@@ -375,6 +375,11 @@ if (typeof document !== 'undefined') {
       if (saved) writeInput(JSON.parse(saved));
     } catch (e) { /* ignore */ }
 
+    if (window.workToolsShare) {
+      var sharedState = window.workToolsShare.stateFromHash();
+      if (sharedState) writeInput(sharedState);
+    }
+
     FIELD_IDS.forEach(function (id) {
       if (els[id]) els[id].addEventListener('input', function () { recalc(true); });
     });
@@ -424,6 +429,14 @@ if (typeof document !== 'undefined') {
       saveScenarios(list);
       renderScenarios();
       setStatus('Сценарий «' + name + '» сохранён.');
+    });
+
+    document.getElementById('shareBtn').addEventListener('click', function () {
+      recalc(false);
+      if (!window.workToolsShare) return;
+      window.workToolsShare.copyShareLink(lastInput).then(function () {
+        setStatus('Ссылка на этот расчёт скопирована — отправь её партнёру или клиенту.');
+      }, function () { setStatus('Не удалось скопировать ссылку автоматически.'); });
     });
 
     document.getElementById('copyBtn').addEventListener('click', function () {
